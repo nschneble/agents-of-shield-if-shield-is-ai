@@ -63,7 +63,7 @@ for r in "${REPOS[@]+"${REPOS[@]}"}"; do repo_names+="$(basename "$r"),"; done
 top_dirs=""
 for d in /*; do top_dirs+="${d#/},"; done
 
-HOME_PRUNE=( file-history shell-snapshots debug paste-cache session-env todos cache seed-admin bridge-spawn ide )
+HOME_PRUNE=( file-history shell-snapshots debug paste-cache session-env todos cache seed-admin bridge-spawn ide daemon )
 CACHE_DIR=$(mktemp -d "${TMPDIR:-/tmp}/cite-check.XXXXXX") && [ -d "$CACHE_DIR" ] \
   || { echo "mktemp -d gave no usable dir (TMPDIR=${TMPDIR:-unset})" >&2; exit 2; }
 trap 'rm -rf "$CACHE_DIR"' EXIT
