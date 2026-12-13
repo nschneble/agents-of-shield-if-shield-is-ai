@@ -151,6 +151,17 @@ if [ "$(id -u)" -ne 0 ]; then
   run "$PB/sealed.md"
   has_row GONE path src/also-absent.ts
   check "UNRESOLVED near miss: the same search, readable, is GONE" $?
+  put "$AM/denied.md" '- `~/.claude/skills/hs/denied-probe.md` absent'
+  mkdir -p "$C/daemon"; chmod 000 "$C/daemon"
+  run "$AM/denied.md"
+  has_row GONE path '~/.claude/skills/hs/denied-probe.md'
+  check "PRUNE: a sandbox-denied ~/.claude/daemon is pruned, so GONE" $?
+  chmod 755 "$C/daemon"
+  mkdir -p "$C/unlisted"; chmod 000 "$C/unlisted"
+  run "$AM/denied.md"
+  row UNRESOLVED path '~/.claude/skills/hs/denied-probe.md' | grep -qF 'errored'
+  check "PRUNE near miss: an unlisted sealed dir errors to UNRESOLVED" $?
+  chmod 755 "$C/unlisted"
 fi
 
 # --- a fifo under a root is never opened: reading one blocks forever ---
