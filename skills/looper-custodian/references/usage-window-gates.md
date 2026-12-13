@@ -6,6 +6,8 @@ clears. SKILL.md `## Maintenance run` states the run-start gate and
 `## Phase E` the pre-fan-out gate; this file carries their mechanics.
 Consult it when taking either probe.
 
+Every probe passes a label, `bash scripts/usage-window-probe.sh start` (or `pre-e`). The script ignores it, but the allowlist rule `bash scripts/*.sh *` needs an argument, and a bare call asks for approval no unattended run can give (#122).
+
 ## Run start
 
 - **On the cron**, `scripts/looper-custodian-cron.sh` probes BEFORE it spends a headless session at all. Hot on the 5-hour window ⇒ it waits out the reset (the same `wait_for_window_reset` the session-limit path already uses) and launches once. Hot on the _weekly_ window ⇒ it defers straight away without the wait: a 7-day window will not roll inside that helper's 6-hour cap, so waiting would burn the morning and defer anyway. Both defers — the weekly one with no wait, and a 5-hour one still hot after its wait — take the same loud path: a macOS notification plus a `Custodian INCOMPLETE <date>` issue, and a `resume.json` breadcrumb. The issue body names the observed window state AND which of the two histories produced it, since "still over it after waiting" is false of the weekly branch, which waited zero seconds. A `rejected` status is reported as a rejection, never as a threshold trip — it fires at any utilization. **A deferred Monday is never quiet** — the 2026-07-06 and 2026-07-13 runs died silently and went unnoticed for a fortnight; a cron that defers without saying so is that same failure wearing a better name.
