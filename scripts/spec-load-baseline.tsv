@@ -261,10 +261,14 @@
 # +32 always on custodian-run: phase-detail.md says index records carry a
 # gating line's gates, gated_by and contract_ref, and the reap guard
 # compares them.
+#
+# +100 always / +79 conditional on custodian-run: Phase E saves the
+# research result with the Write tool, never a denied cp, and every
+# usage-window probe passes a label so it matches the allowlist (#122).
 orchestrator-run	27530	1898
 pre-flight	2452	2617
 orchestrated-wave	17752	10317
 crew-agent	13738	0
-custodian-run	22111	7599
+custodian-run	22211	7678
 defend-run	8086	0
 declutter-run	6661	0
