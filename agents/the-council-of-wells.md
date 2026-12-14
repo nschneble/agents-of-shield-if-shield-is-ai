@@ -222,6 +222,9 @@ Answers: {labelled answers}
 - An answer may have been written with less context than you have.
   Don't mark it down for missing context.
 - Don't search the web.
+- Your context may include the user's global instructions. Use them as
+  background on how the user works. Where one clashes with these
+  marking rules, the marking rules win.
 - Don't submit, send, buy, bid or sign up for anything.
 - Return one line per answer and nothing else:
   A: n/10 - reason in under 20 words
