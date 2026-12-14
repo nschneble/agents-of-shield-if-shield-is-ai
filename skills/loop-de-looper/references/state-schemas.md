@@ -176,7 +176,7 @@ Before Step 1's first write, if `local/loops/<branch>/run-state.json` exists and
 
 ## loop-counters outcome
 
-What the orchestrator pipes to `~/.claude/scripts/loop-counters.sh --state <run-state.json> --outcome -` at step 2c: one JSON object, the hand-back already classified. The script owns the arithmetic; the classification — did the wave ship, is a finding gating — stays the model's.
+What the orchestrator hands `~/.claude/scripts/loop-counters.sh --state <run-state.json> --outcome <path>` at step 2c, written first to `local/loops/<branch>/outcome-<wave>.json`: one JSON object, the hand-back already classified. `--outcome -` reads stdin, but the guard hook refuses `echo … | bash …`, so pass a file. The script owns the arithmetic; the classification — did the wave ship, is a finding gating — stays the model's.
 
 ```json
 {
