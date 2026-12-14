@@ -265,7 +265,12 @@
 # +100 always / +79 conditional on custodian-run: Phase E saves the
 # research result with the Write tool, never a denied cp, and every
 # usage-window probe passes a label so it matches the allowlist (#122).
-orchestrator-run	27530	1898
+#
+# +282 always on orchestrator-run: protocol-detail.md says a user ask
+# after the final crew gets an interim pass on its own wave, and
+# state-schemas.md says step 2c hands loop-counters.sh an outcome file,
+# since the guard hook refuses a pipe.
+orchestrator-run	27812	1898
 pre-flight	2452	2617
 orchestrated-wave	17752	10317
 crew-agent	13738	0
