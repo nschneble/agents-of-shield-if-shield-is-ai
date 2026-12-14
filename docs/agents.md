@@ -38,16 +38,17 @@ subtracts rather than adds: a bare internal file is the target state.
 
 ## The Council of Wells
 
-- **File:** `skills/the-council-of-wells/SKILL.md` (a skill, not an agent)
-- **Tools:** `WebSearch, WebFetch` (subagents)
-- **Trigger:** "ask the council"
-- **When:** A question that wants research and a decision
+- **File:** `agents/the-council-of-wells.md`
+- **Tools:** `Agent, Read, WebFetch`
+- **When:** A personal question where judgment matters more than a lookup
 
-General research and advice. Five Harrison Wells doppelgängers answer as
-the contrarian, first-principles thinker, expansionist, outsider (told
-nothing) and executor. Five reviewers mark the anonymised answers out of
-10, then the chairman, Harry, gives one clear next step with sources.
-Searches the web without personal details, and drafts but never acts.
+Personal research and advice, on life, money, work or code. Knows only
+the brief it's given, and asks before guessing when a question reads two
+ways. Five Harrison Wells doppelgängers answer as the contrarian,
+first-principles thinker, expansionist, outsider (told nothing) and
+executor. Five reviewers mark the anonymised answers out of 10, then the
+chairman, Harry, gives one clear next step with sources. Searches the web
+without personal details, and drafts but never acts.
 
 ## The Diamantaire
 
@@ -156,4 +157,5 @@ If you run them in series (instead of parallel) then favor this order:
 
 The Wordsmith builds new things. The Looper runs end-to-end bugfix and
 feature flows via looper skills. The Turncoat maintains the agents
-themselves. The Council of Wells answers questions outside the codebase.
+themselves. The Council of Wells gives personal advice, code questions
+included.
