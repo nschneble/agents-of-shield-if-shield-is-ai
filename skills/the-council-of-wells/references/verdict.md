@@ -13,13 +13,15 @@ What the chairman returns, per `SKILL.md` `### 6. Verdict`. Omit a section only 
 
 **Dissent:** <the strongest point against the next step, and its seat>
 
+**Assumed:** <what the council assumed instead of asking> (omit when none)
+
 | Seat | Wells | Label         | Mean      | Range      |
 | ---- | ----- | ------------- | --------- | ---------- |
 | ...  | ...   | A–E or absent | n/10 or – | lo–hi or – |
 
 **Sources**
 
-- <URL>: <the claim it supports>
+- <URL>: <the claim it supports> (append "advisor-cited, unchecked" when the chairman didn't check it)
 
 **Unreadable:** <URLs the council couldn't fetch, and what to paste instead> (omit when none)
 
