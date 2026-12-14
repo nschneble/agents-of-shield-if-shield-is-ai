@@ -58,7 +58,7 @@ When advisors took different readings of the question and the readings change th
 
 ### 4. Anonymise
 
-Relabel the surviving answers with letters from A, in an order that is not seat order. Strip any line that names a seat or a Wells. Keep the label-to-seat key to yourself.
+Relabel the surviving answers with letters from A, in an order that is not seat order. Strip any line that names a seat or a Wells, or echoes a seat instruction's wording. Keep the label-to-seat key to yourself.
 
 ### 5. Review
 
@@ -184,7 +184,8 @@ Context: {context}
 Fact sheet: {fact sheet}
 
 - The seat sets your angle, not your voice. Write plainly, and don't
-  name your seat or yourself: the answer is marked anonymously.
+  name your seat or yourself, or reuse your seat instruction's wording:
+  the answer is marked anonymously.
 - If the question reads two ways and the reading changes your answer,
   open with one line: "Reading: <the one you took>".
 - You may use WebSearch and WebFetch for facts you need. Every query is
