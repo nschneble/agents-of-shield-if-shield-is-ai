@@ -46,8 +46,9 @@ agree() { # desc — reads $out and $rc from the case just run
 }
 
 # a real sha so the resolve arm has something that passes; the audit
-# resolves against the checkout it ships in, not the fixture dir
-real_sha=$(git -C "$here/.." rev-parse --short HEAD)
+# defaults to the cwd repo, so pin it to this checkout
+export REPO_ROOT="$here/.."
+real_sha=$(git -C "$REPO_ROOT" rev-parse --short HEAD)
 
 # --- Fixture builder. A run dir with N shipped waves, all agreeing. ---
 mkrun() { # dir, wave_count

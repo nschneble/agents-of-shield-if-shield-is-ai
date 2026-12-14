@@ -270,9 +270,13 @@
 # after the final crew gets an interim pass on its own wave, and
 # state-schemas.md says step 2c hands loop-counters.sh an outcome file,
 # since the guard hook refuses a pipe.
+#
+# +93 conditional on orchestrated-wave, recorded late: #115's clause in
+# wave-brief-standing.md to pass files as args. Conditional counts are not
+# gated, so the drift shipped unrecorded.
 orchestrator-run	27812	1898
 pre-flight	2452	2617
-orchestrated-wave	17752	10317
+orchestrated-wave	17752	10410
 crew-agent	13738	0
 custodian-run	22211	7678
 defend-run	8086	0
