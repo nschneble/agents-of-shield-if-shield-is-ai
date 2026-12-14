@@ -36,6 +36,18 @@ named earners fires. Owns the list of named offenses — justifier, user
 story, explainer, restater, gloss, archaeology — and in a crew pass it
 subtracts rather than adds: a bare internal file is the target state.
 
+## The Council of Wells
+
+- **File:** `skills/the-council-of-wells/SKILL.md` (a skill, not an agent)
+- **Trigger:** "ask the council"
+- **When:** A question that wants research and a decision
+
+General research and advice. Five Harrison Wells doppelgängers answer as
+the contrarian, first-principles thinker, expansionist, outsider (told
+nothing) and executor. Five reviewers mark the anonymised answers out of
+10, then the chairman, Harry, gives one clear next step with sources.
+Searches the web without personal details, and drafts but never acts.
+
 ## The Diamantaire
 
 - **File:** `agents/the-diamantaire.md`
@@ -143,4 +155,4 @@ If you run them in series (instead of parallel) then favor this order:
 
 The Wordsmith builds new things. The Looper runs end-to-end bugfix and
 feature flows via looper skills. The Turncoat maintains the agents
-themselves.
+themselves. The Council of Wells answers questions outside the codebase.
