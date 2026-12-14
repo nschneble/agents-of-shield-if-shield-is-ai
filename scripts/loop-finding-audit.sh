@@ -5,7 +5,7 @@
 # Usage: loop-finding-audit.sh [--branch N] [--dir P] ...  Exit 0/1/2
 set -uo pipefail
 
-REPO_ROOT="${REPO_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+REPO_FLAG=""
 BRANCH=""
 DIR=""
 MAX_PER_WAVE=1
@@ -16,13 +16,15 @@ needs_value() { [ "$2" -ge 2 ] || { echo "$1 needs a value" >&2; exit 2; }; }
 
 while [ $# -gt 0 ]; do
   case "$1" in
+    --repo)           needs_value --repo "$#"; [ -n "$2" ] || { echo "--repo needs a value" >&2; exit 2; }; REPO_FLAG="$2"; shift 2;;
     --branch)         needs_value --branch "$#";         BRANCH="$2";         shift 2;;
     --dir)            needs_value --dir "$#";            DIR="$2";            shift 2;;
     --max-per-wave)   needs_value --max-per-wave "$#";   MAX_PER_WAVE="$2";   shift 2;;
     --interim-agents) needs_value --interim-agents "$#"; INTERIM_AGENTS="$2"; shift 2;;
     -h|--help)
-      echo "usage: $0 [--branch NAME] [--dir PATH] [--max-per-wave N] [--interim-agents N]" >&2
+      echo "usage: $0 [--repo PATH] [--branch NAME] [--dir PATH] [--max-per-wave N] [--interim-agents N]" >&2
       echo "  asserts every corrective wave was paid for by a justified gating finding" >&2
+      echo "  repo: --repo, else env REPO_ROOT, else the cwd's git toplevel" >&2
       exit 0;;
     --*) echo "unknown flag: $1" >&2; exit 2;;
     *)   echo "unexpected arg: $1" >&2; exit 2;;
@@ -30,6 +32,9 @@ while [ $# -gt 0 ]; do
 done
 
 case "$MAX_PER_WAVE$INTERIM_AGENTS" in *[!0-9]*) echo "counts must be non-negative integers" >&2; exit 2;; esac
+
+default_repo_root() { git rev-parse --show-toplevel 2>/dev/null || (cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd); }
+REPO_ROOT="${REPO_FLAG:-${REPO_ROOT:-$(default_repo_root)}}"
 
 [ -n "$BRANCH" ] || BRANCH=$(git -C "$REPO_ROOT" rev-parse --abbrev-ref HEAD 2>/dev/null || echo "")
 [ -n "$DIR" ] || DIR="$REPO_ROOT/local/loops/$BRANCH"
@@ -129,14 +134,14 @@ done < <(jq -r '.wave | tostring | select(test("-corrective-"))' "$GATES" \
 
 # arm 5: interim crew is capped; the final crew/cleanup pass isn't
 checked=$((checked + 1))
-final_label=$(jq -r 'select(.kind == "crew") | .wave | tostring' "$GATES" | tail -1)
+final_label=$(jq -r 'select(.kind == "crew" and .pass == null) | .wave | tostring' "$GATES" | tail -1)
 while IFS=$'\t' read -r count wave; do
   [ -n "$wave" ] || continue
   [ "$wave" = "$final_label" ] && continue
   case "$wave" in *cleanup*|*final*) continue;; esac
   [ "$count" -le "$INTERIM_AGENTS" ] \
     || flag "interim crew on wave $wave ran $count agents, cap is $INTERIM_AGENTS"
-done < <(jq -r 'select(.kind == "crew" and .ran != false) | "\(.wave)\t\(.agent)"' "$GATES" \
+done < <(jq -r 'select(.kind == "crew" and .ran != false and .pass != "final") | "\(.wave)\t\(.agent)"' "$GATES" \
          | sort -u | cut -f1 | uniq -c | awk '{printf "%s\t%s\n", $1, $2}')
 
 # arm 6: kind is a closed enum; a spelling variant hides from crew arms

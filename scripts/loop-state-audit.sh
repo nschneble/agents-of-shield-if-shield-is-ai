@@ -22,13 +22,14 @@ while [ $# -gt 0 ]; do
     -h|--help)
       echo "usage: $0 [--repo PATH] [--branch NAME] [--dir PATH] [--pr]" >&2
       echo "  asserts run-state.json agrees with gates.jsonl + wave-N.jsonl" >&2
-      echo "  --repo wins over env REPO_ROOT; default is this script's repo" >&2
+      echo "  repo: --repo, else env REPO_ROOT, else the cwd's git toplevel" >&2
       exit 0;;
     --*) echo "unknown flag: $1" >&2; exit 2;;
     *)   echo "unexpected arg: $1" >&2; exit 2;;
   esac
 done
-REPO_ROOT="${REPO_FLAG:-${REPO_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}}"
+default_repo_root() { git rev-parse --show-toplevel 2>/dev/null || (cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd); }
+REPO_ROOT="${REPO_FLAG:-${REPO_ROOT:-$(default_repo_root)}}"
 
 [ -n "$BRANCH" ] || BRANCH=$(git -C "$REPO_ROOT" rev-parse --abbrev-ref HEAD 2>/dev/null || echo "")
 [ -n "$DIR" ] || DIR="$REPO_ROOT/local/loops/$BRANCH"

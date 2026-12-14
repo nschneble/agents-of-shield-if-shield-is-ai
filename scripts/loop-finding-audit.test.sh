@@ -351,6 +351,44 @@ printf '%s\n' "$out" | grep -q 'NOTHING CHECKED'
 check "NOTHING: an unparseable gate log asserts nothing" $?
 agree "NOTHING-broken:"
 
+# --- A user-added wave after the final crew: pass, not position, decides.
+crewline() { # wave, agent, pass
+  gate "$1" "$2" false "" "" | jq -c --arg p "$3" '. + {pass: $p}'
+}
+p="$temp_dir/post-final"; mkrun "$p"
+for a in the-stickler the-improver the-chronicler the-ghostwriter; do
+  crewline 1 "$a" final >> "$p/gates.jsonl"
+done
+for a in the-ghostwriter the-chemist the-diamantaire; do
+  crewline 3 "$a" interim >> "$p/gates.jsonl"
+done
+run "$p"
+! printf '%s\n' "$out" | grep -q 'interim crew on wave 1'
+check "POST-FINAL: a pass:final crew stays uncapped when a later wave is crewed" $?
+crewline 3 the-stickler interim >> "$p/gates.jsonl"
+run "$p"
+printf '%s\n' "$out" | grep -q 'interim crew on wave 3 ran 4 agents'
+check "POST-FINAL: a 4-agent interim crew on the last wave is still capped" $?
+
+# --- Repo resolution: --branch reads the caller's repo, not this one. ---
+r="$temp_dir/repo"; mkdir -p "$r"; git -C "$r" init -q -b fix/1-thing
+git -C "$r" -c user.name=t -c user.email=t@t commit -q --allow-empty -m init
+mkrun "$r/local/loops/fix/1-thing"
+out=$(cd "$r" && env -u REPO_ROOT "$runner" --branch fix/1-thing 2>&1); rc=$?
+printf '%s\n' "$out" | grep -q 'FINDING AUDIT: 0 violations'
+check "REPO: --branch from inside a repo resolves its nested loops dir" $?
+out=$(cd "$r" && env -u REPO_ROOT "$runner" 2>&1); rc=$?
+printf '%s\n' "$out" | grep -q 'FINDING AUDIT: 0 violations'
+check "REPO: no flags reads the cwd repo's current branch" $?
+out=$(env -u REPO_ROOT "$runner" --repo "$r" --branch fix/1-thing 2>&1); rc=$?
+printf '%s\n' "$out" | grep -q 'FINDING AUDIT: 0 violations'
+check "REPO: --repo points at a repo from anywhere" $?
+out=$(cd "$r" && REPO_ROOT="$temp_dir/absent" "$runner" --branch fix/1-thing 2>&1); rc=$?
+printf '%s\n' "$out" | grep -q 'NOTHING CHECKED'
+check "REPO: env REPO_ROOT still wins over the cwd repo" $?
+"$runner" --repo "" >/dev/null 2>&1; rc=$?
+[ "$rc" -eq 2 ]; check "USAGE: an empty --repo exits 2" $?
+
 # --- Usage errors exit 2, never 1: the contract reserves 1 for a real
 #     violation, so a typo'd flag must not read as a failing audit. ----
 "$runner" --nope >/dev/null 2>&1; rc=$?
@@ -364,6 +402,6 @@ echo
 # an assertion floor: a suite that silently stopped asserting still
 # prints "all tests passed" off a zero failure counter. Pegged at the
 # exact arm count, not a round number under it.
-[ "$checks" -eq 92 ] || { printf 'FAIL  %d assertion(s) ran, expected exactly 92\n' "$checks"; fails=$((fails + 1)); }
+[ "$checks" -eq 99 ] || { printf 'FAIL  %d assertion(s) ran, expected exactly 99\n' "$checks"; fails=$((fails + 1)); }
 if [ "$fails" -eq 0 ]; then echo "all loop-finding-audit tests passed ($checks assertions)"; exit 0
 else echo "$fails loop-finding-audit test(s) FAILED"; exit 1; fi

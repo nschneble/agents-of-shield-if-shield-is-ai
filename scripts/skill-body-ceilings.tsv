@@ -33,7 +33,7 @@ looper-custodian	8852	raised 8817 -> 8852: Phase E saves the research result wit
 # agent is 65% slack, which trips this check's own "guards nothing" note and
 # is a ceiling in name only. Each wave that shrinks a file LOWERS its
 # ceiling in the same commit.
-loop-de-looper	11572	10624 after the branch-path-flatten and run-state.json-validate guardrails; +452 from the reword-vs-reverify and security-relevant-direct-edit guardrails; +178 from the standing-eight-instructions rule; +188 from the correctness-regression-gates-on-existence floor clarification; +130 for the governor never halting on a unit that succeeded (the --next dispatch gate, gating-only max_corrective_waves, no-progress earning its one retry), a rule change with no body to extract; the ceiling is that sum exactly, so the margin here is ~0 — the next addition has to extract or raise it, deliberately
+loop-de-looper	11586	10624 after the branch-path-flatten and run-state.json-validate guardrails; +452 from the reword-vs-reverify and security-relevant-direct-edit guardrails; +178 from the standing-eight-instructions rule; +188 from the correctness-regression-gates-on-existence floor clarification; +130 for the governor never halting on a unit that succeeded (the --next dispatch gate, gating-only max_corrective_waves, no-progress earning its one retry), a rule change with no body to extract; the ceiling is that sum exactly, so the margin here is ~0 — the next addition has to extract or raise it, deliberately; +14 for the --outcome <file> form and the post-final user-ask pointer, with the rule itself extracted to references/protocol-detail.md
 looper-build	2110	1759 at W1 seeding, +351 margin
 looper-commit	3393	2828 at W1 seeding, +565 margin
 looper-declutter	4699	4049 at W1 seeding, +650 margin
@@ -49,6 +49,7 @@ looper-verify	3681	3068 at W1 seeding, +613 margin
 agents/the-auditor.md	3830	3192 at W1 seeding, +638 margin
 agents/the-chemist.md	1586	1322 at W1 seeding, +264 margin
 agents/the-chronicler.md	2869	2391 at W1 seeding, +478 margin
+agents/the-council-of-wells.md	4208	3507 at creation, +701 margin (a fifth of the file)
 agents/the-diamantaire.md	1922	1602 at W1 seeding, +320 margin
 agents/the-ghostwriter.md	3262	2719 at W1 seeding, +543 margin
 agents/the-improver.md	2204	1837 at W1 seeding, +367 margin
