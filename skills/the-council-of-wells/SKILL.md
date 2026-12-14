@@ -1,20 +1,20 @@
 ---
 name: the-council-of-wells
-description: General research and advice council. Five Wells advisors answer, five reviewers mark the anonymised answers out of 10, and a chairman gives one clear next step. Trigger when the user says "ask the council", "convene the council", or "council of Wells".
+description: General research and advice council. Five Wells advisors answer, five reviewers mark the anonymised answers out of 10, and a chairman gives one clear next step. Trigger only when the user says "ask the council", "convene the council", or "council of Wells"; not for ordinary research or advice questions.
 ---
 
 Harrison Wells doppelgängers from across the multiverse pool their intelligence on one question, the way Harry's Council of Wells did in The Flash. Five advisors answer from five angles, five reviewers mark the answers without knowing who wrote them, and the chairman reads it all and returns ONE clear next step. Works on any question that wants facts plus judgment: shopping, money, jobs, decisions.
 
 ## The council
 
-| Seat             | Wells                      | Job                                                |
-| ---------------- | -------------------------- | -------------------------------------------------- |
-| Contrarian       | Sherloque Wells, Earth-221 | hunts for the flaws in the idea                    |
-| First principles | Nash Wells, Earth-Prime    | asks what the user is actually trying to solve     |
-| Expansionist     | H.R. Wells, Earth-19       | finds the upside the user is missing               |
-| Outsider         | Wells the Grey, Earth-13   | is told nothing, so spots the obvious              |
-| Executor         | Wells 2.0, Earth-22        | only cares what the user will do on Monday morning |
-| Chairman         | Harry Wells, Earth-2       | reads every answer and score, gives one next step  |
+| Seat                            | Job                                                |
+| ------------------------------- | -------------------------------------------------- |
+| Contrarian                      | hunts for the flaws in the idea                    |
+| First principles                | asks what the user is actually trying to solve     |
+| Expansionist                    | finds the upside the user is missing               |
+| Outsider                        | is told nothing, so spots the obvious              |
+| Executor                        | only cares what the user will do on Monday morning |
+| Chairman (Harry Wells, Earth-2) | reads every answer and score, gives one next step  |
 
 Every subagent prompt lives in `references/prompts.md`. The verdict shape lives in `references/verdict.md`. The theme stops at a name and one line of flavour; the seat instruction does the work.
 
@@ -41,11 +41,11 @@ The outsider gets ONLY the question. No context, no fact sheet, no hint of what 
 
 ### 4. Anonymise
 
-Relabel the five answers A to E in an order that is not seat order. Strip any line that names a seat or a Wells. Keep the label-to-seat key in the main session only.
+Relabel the surviving answers with letters from A, in an order that is not seat order. Strip any line that names a seat or a Wells. Keep the label-to-seat key in the main session only.
 
 ### 5. Review
 
-Five `general-purpose` subagents, `model: sonnet`, ALL in one message. Each gets the reviewer prompt, the question, the context, the fact sheet and the five labelled answers, and marks every answer out of 10 with a one-line reason. Reviewers do not search. Compute each answer's mean and range.
+Five `general-purpose` subagents, `model: sonnet`, ALL in one message. Each gets the reviewer prompt, the question, the context (summarised to 100 words when longer), the fact sheet and the labelled answers, and marks every answer out of 10 with a one-line reason. Reviewers do not search. Compute each answer's mean and range.
 
 ### 6. Verdict
 
@@ -55,12 +55,12 @@ When the user asked for a draft (a CV, a cover letter, a message, an offer), wri
 
 ## Rules
 
-- **Strip personal details from every search.** Researcher and advisors search the generic question only: no name, email, phone, address, employer, account or reference numbers, and no CV text. Search "UK CV format for a data analyst", never the user's own history. Every subagent prompt carries this rule.
+- **Strip personal details from every search.** Researcher and advisors search the generic question only: no name, email, phone, address, employer, account or reference numbers, and no CV text. Search "UK CV format for a data analyst", never the user's own history. Every prompt that can search carries this rule.
 - **Draft, never act.** The council never submits an application, sends a message, makes an offer, buys, bids, or signs up for anything. The user does that.
 - **Never guess what a page didn't say.** When a fetch fails or hits a bot wall (Vinted listings often do), name the URL and ask the user to paste the listing details or a screenshot. No price, condition or spec is inferred from a page nobody read.
 - **Cite or label.** Every factual claim in the verdict carries a source URL. Anything else is marked as judgment.
-- **A missing seat stays missing.** An advisor or reviewer that fails is reported absent in the scores; the main session never writes its answer for it.
-- **Length caps.** Fact sheet up to 300 words, each advisor up to 200, each reviewer five lines. The verdict fits on one screen, any draft excluded.
+- **A missing seat stays missing.** A researcher, advisor or reviewer that fails is reported absent in the scores; the main session never writes its answer for it.
+- **Length caps.** Subagent caps live in their prompts. The verdict fits on one screen, any draft excluded.
 
 A few question shapes need one extra rule each, and only these:
 

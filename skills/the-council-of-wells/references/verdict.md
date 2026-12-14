@@ -13,9 +13,9 @@ What the chairman returns, per `SKILL.md` `### 6. Verdict`. Omit a section only 
 
 **Dissent:** <the strongest point against the next step, and its seat>
 
-| Seat | Wells | Label | Mean | Range |
-| ---- | ----- | ----- | ---- | ----- |
-| ...  | ...   | A–E   | n/10 | lo–hi |
+| Seat | Wells | Label         | Mean      | Range      |
+| ---- | ----- | ------------- | --------- | ---------- |
+| ...  | ...   | A–E or absent | n/10 or – | lo–hi or – |
 
 **Sources**
 
@@ -23,7 +23,7 @@ What the chairman returns, per `SKILL.md` `### 6. Verdict`. Omit a section only 
 
 **Unreadable:** <URLs the council couldn't fetch, and what to paste instead> (omit when none)
 
-**Research:** skipped, <reason> (omit when it ran)
+**Research:** skipped or failed, <reason> (omit when it produced a fact sheet)
 ```
 
 A requested draft follows the verdict under its own `## Draft: <what it is>` heading, and ends with a reminder that the user sends or submits it.

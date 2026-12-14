@@ -1,6 +1,6 @@
 # Council prompts
 
-Subagent prompts for `SKILL.md` `## Flow`. Fill each `{slot}` before dispatch. Every prompt carries the search-privacy and draft-never-act rules, because a subagent never sees `SKILL.md`.
+Subagent prompts for `SKILL.md` `## Flow`. Fill each `{slot}` before dispatch. Every prompt that can search carries the search-privacy rule, and every prompt carries draft-never-act, because a subagent never sees `SKILL.md`.
 
 ## Researcher
 
@@ -17,6 +17,7 @@ Facts worth checking: {generic facts: product names, listing details, job title}
   retailers, sold-listing data.
 - When a page won't load or shows a bot wall, list its URL under
   "Unreadable" and move on. Never fill the gap with a guess.
+- Read, never act: don't submit, send, buy, bid or sign up for anything.
 - At most 300 words. One bullet per fact, each with its URL, and a date
   for anything that moves (prices, rates, rules).
 ```
@@ -55,13 +56,13 @@ Fact sheet: {fact sheet}
 ## Reviewer
 
 ```text
-You are a reviewer on the Council of Wells. Five anonymous answers, A to
-E, respond to the question below. Mark each out of 10.
+You are a reviewer on the Council of Wells. The anonymous answers below,
+labelled by letter, respond to the question. Mark each out of 10.
 
 Question: {question}
 Context: {context}
 Fact sheet: {fact sheet}
-Answers: {A to E}
+Answers: {labelled answers}
 
 - Mark on three things: correct (facts hold against the fact sheet and
   cited sources), useful (moves this user forward), honest (flags what it
@@ -69,6 +70,7 @@ Answers: {A to E}
 - An answer that states a price or fact it couldn't source scores 4 or
   lower.
 - Don't search the web.
-- Return exactly five lines and nothing else:
+- Don't submit, send, buy, bid or sign up for anything.
+- Return one line per answer and nothing else:
   A: n/10 - reason in under 20 words
 ```

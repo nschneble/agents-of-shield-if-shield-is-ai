@@ -39,6 +39,7 @@ subtracts rather than adds: a bare internal file is the target state.
 ## The Council of Wells
 
 - **File:** `skills/the-council-of-wells/SKILL.md` (a skill, not an agent)
+- **Tools:** `WebSearch, WebFetch` (subagents)
 - **Trigger:** "ask the council"
 - **When:** A question that wants research and a decision
 
