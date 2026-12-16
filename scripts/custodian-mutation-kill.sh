@@ -159,6 +159,26 @@ wq-asks-container-noun-collapsed|wave-queue-dag-audit.sh|wave-queue-dag-audit.te
 wq-has-closes-null-uncounted|wave-queue-dag-audit.sh|wave-queue-dag-audit.test.sh|s%\Qselect(.closes != null)] | length\E%select(has("closes"))] | length%
 unanimity-census-warns-always|loop-unanimity-audit.sh|loop-unanimity-audit.test.sh|s/census_unreadable=\$\(grep[^)]*\)/census_unreadable=1/
 lsa-total-ignores-retries|loop-state-audit.sh|loop-state-audit.test.sh|s/ \+ retry_dispatches \)\)"/ ))"/
+lsa-ro-skipped-never-ships|loop-state-audit.sh|loop-state-audit.test.sh|s% or \(\$ro and \.status == "skipped"\)%%
+lsa-ro-any-skipped-ships|loop-state-audit.sh|loop-state-audit.test.sh|s%\(\$ro and \.status == "skipped"\)%(.status == "skipped")%
+lsa-ro-string-declares|loop-state-audit.sh|loop-state-audit.test.sh|s%select\(\.read_only == true\) \| \.wave%select(.read_only) | .wave%
+lsa-ro-sha-ignores-declaration|loop-state-audit.sh|loop-state-audit.test.sh|s%select\(\(\.wave as \$w \| \$r \| index\(\$w\) != null\) != \(%select(false != (%
+lsa-ro-sha-allowed-on-declared|loop-state-audit.sh|loop-state-audit.test.sh|s%select\(\(\.wave as \$w \| \$r \| index\(\$w\) != null\) != \(%select(((.wave as \$w | \$r | index(\$w) != null) | not) and (%
+lsa-ro-late-accepted|loop-state-audit.sh|loop-state-audit.test.sh|s%if \$b == null then "late"%if \$b == null then "on-time"%
+lsa-ro-late-arm-dropped|loop-state-audit.sh|loop-state-audit.test.sh|s%cmp_field "read_only declared late"%: "read_only declared late"%
+lsa-ro-missing-journal-ok|loop-state-audit.sh|loop-state-audit.test.sh|s%\[ -e "\$DIR/wave-\$n\.jsonl" \] \|\| ro_late\+=\("\$n"\)%true%
+lsa-ro-backfill-reason-unchecked|loop-state-audit.sh|loop-state-audit.test.sh|s%\n          and \(\(\.reason // ""\) \| type == "string" and length > 0\)%%
+lsa-ro-backfill-date-unchecked|loop-state-audit.sh|loop-state-audit.test.sh|s%and test\("\^\[0-9\][^"]*"\)%and true%
+lsa-ro-backfill-silent|loop-state-audit.sh|loop-state-audit.test.sh|s%notes\+=\("BACKFILLED read-only \$b"\)%:%
+lsa-ro-backfill-not-accepted|loop-state-audit.sh|loop-state-audit.test.sh|s%backfilled\*\) ro=true;%backfilled*) ro=false;%
+lsa-ro-torn-not-tracked|loop-state-audit.sh|loop-state-audit.test.sh|s%&& ro_unsettled=\$\(jq -c%&& true || ro_unsettled=\$(jq -c%
+lsa-ro-torn-sha-counted|loop-state-audit.sh|loop-state-audit.test.sh|s%\n    \| select\(\(\.wave as \$w \| \$u \| index\(\$w\)\) == null\)%%
+lsa-ro-torn-crew-counted|loop-state-audit.sh|loop-state-audit.test.sh|s%\$r \+ \$u \| index%\$r | index%
+lsa-ro-torn-silent|loop-state-audit.sh|loop-state-audit.test.sh|s%notes\+=\("NOT EVALUABLE  read-only wave%true || notes+=("NOT EVALUABLE  read-only wave%
+lsa-ro-date-type-unguarded|loop-state-audit.sh|loop-state-audit.test.sh|s%\(\.backfilled // ""\) \| type == "string" and test%(.backfilled // "") | test%
+lsa-ro-claimed-not-unique|loop-state-audit.sh|loop-state-audit.test.sh|s%\| \.wave\] \| unique'%| .wave]'%
+lsa-ro-crew-drops-every-norun|loop-state-audit.sh|loop-state-audit.test.sh|s%\(\.ran == false and \(\(\.wave as \$w \| \$r \+ \$u \| index\(\$w\)\) != null\)\) \| not%(.ran == false) | not%
+lsa-ro-crew-zero-dropped|loop-state-audit.sh|loop-state-audit.test.sh|s%gates_last_crew=0\n%:\n%
 lc-shipped-not-counted|loop-counters.sh|loop-counters.test.sh|s/waves_shipped"\) \+ 1/waves_shipped") + 0/
 lc-since-crew-not-counted|loop-counters.sh|loop-counters.test.sh|s/waves_since_crew"\) \+ 1/waves_since_crew") + 0/
 lc-files-not-summed|loop-counters.sh|loop-counters.test.sh|s/n\("cumulative_files_changed"\) \+ \$o\.files_changed/n("cumulative_files_changed")/

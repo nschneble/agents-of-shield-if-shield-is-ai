@@ -521,6 +521,19 @@ Five properties the audit's honesty depends on:
   hold no journals; each oracle must decline rather than report the
   schema gap as lost position. Caught by sweeping real dirs in
   sibling repos, where the first cut reddened every arm of all four.
+- A READ-ONLY WAVE IS DECLARED, NEVER INFERRED. A queue entry with
+  `read_only: true` ships on a skipped commit, carries no sha, and a
+  crew line that did not run on it is not a crew pass. The same
+  records with no declaration, or with the string `"true"`, still
+  drift, so a wave that silently failed to commit cannot pass as an
+  eval. Four experiment runs (#116 to #126) read 4 of 6 or 7 arms as
+  DRIFT before the declaration existed.
+- A LATE FLAG IS DRIFT, A BACKFILL IS LOUD. The queue flag counts
+  only when the live `_declared` line also carries it, or a `_backfill`
+  line with a date and a reason does. A flag with neither, a missing
+  journal, or a declaration appended after the commit each drift.
+  A backfill passes but prints its own `BACKFILLED` line, so the
+  exception stays visible.
 
 ## looper-custodian-cron
 

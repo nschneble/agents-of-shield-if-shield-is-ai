@@ -1008,3 +1008,82 @@ violations: 0`. Meanwhile this spec's own extraction was shaped around
     judge meaning only. `--repo` is passed once per configured repo,
     because a walk of every repo dir hits sandbox read-denies and could
     never reach `GONE`.
+
+34. **A ticked experiment runs as a trial, last in `apply`.** Phase D
+    used to hand an `E-<n>` off as a note, and the trials it named ran
+    as hand-typed `loop-de-looper` runs each week (#116, #120, #121,
+    #126). `apply` now runs them itself, after every other ticked box is
+    resolved: one `loop-de-looper` run per experiment, one at a time,
+    each on its own `custodian-trial/<issue>-E-<n>` branch. Per
+    experiment rather than one wave each in a shared run, so a STOP on
+    one experiment does not halt the rest. One at a time because the
+    loop runs in the apply session and keys its state to the branch
+    this checkout has checked out. An item whose `validate-by` is a
+    `history` lookup or a guardrail replay gets no trial: #94's
+    pre-flight caught five of seven E-items shaped that way.
+
+    The trials need a clean tree, and custodian neither commits nor
+    stashes to get one. An uncommitted `D-turncoat` edit would ride
+    into the trial branch, so it holds the trials until the human
+    commits it and re-runs `apply`.
+
+    The verdict comes from a decision rule written into the trial's
+    goal contract before launch. The orchestrator applies it to its own
+    rerun of the scorer. `the-council-of-wells` was considered as the
+    judge and is not used. Its own description excludes choices made
+    mid-task. It can return questions instead of a verdict, which parks
+    the step while a multi-hour apply may have nobody watching. It
+    starts up to nine subagents for each call, against the same 20-agent
+    cap the trials' own fan-outs use. And its verdict is a reviewed
+    opinion, where adopt or reject here has to follow from a measured
+    result (`looper-verify`'s executable-over-say-so rule). The council
+    fits the decision after the verdict, whether to merge a trial's PR,
+    which is the human's own code choice. The human can ask it about
+    that directly.
+
+    `undo` reverts what the snapshot covers and nothing a trial made.
+    Branches, PRs, experiment records and issue comments are records of
+    work. A trial's change is reversed by closing its PR.
+
+35. **A read-only wave is declared, never inferred.** Every experiment
+    run (#116, #120, #121, #126) read as DRIFT on four arms of
+    `loop-state-audit.sh`: the waves finished with their commit step
+    `skipped`, the snapshot called them shipped with no sha, and the
+    final crew logged `ran: false` on an empty diff. Phase A swept those
+    dirs every week and reported the same four drifts. Experiment trials
+    would add one more each.
+
+    A queue entry now may carry `read_only: true`, written at Step 1.
+    For a declared wave the audit counts a `skipped` commit as shipped,
+    requires the entry to carry no sha, and drops a `ran: false` crew
+    line on it from the crew oracle (0 when nothing else is left). The
+    audit does not infer this from a zero-commit journal. A wave that
+    was meant to commit and silently did not looks the same on disk,
+    and an inferred exemption would pass it. So an undeclared zero-commit
+    wave drifts exactly as before, only the boolean counts, and a
+    declared wave carrying a sha drifts. Experiment trials declare it
+    for every wave whose deliverable is a result.
+
+    A flag in `run-state.json` alone could be written after the fact,
+    so the journal has to back it. The wave's `_declared` line carries
+    `read_only: true` as well. That line is written before step one, so
+    it precedes the commit step by construction. A declaration appended
+    after the commit opens a new segment with no commit in it, and the
+    wave stops counting as shipped. The orchestrator never writes the
+    journal, so the flag travels in the brief and `the-looper` writes
+    it. A queue flag with no backing declaration is its own drift arm,
+    `read_only declared late`. A missing journal counts as late.
+
+    Runs that predate the flag are the one exception, and it stays
+    visible. A `_backfill` line appended by hand, with a `backfilled`
+    date and a non-empty `reason`, is accepted, and the audit prints it
+    on its own `BACKFILLED` line every run. The four experiment runs
+    were backfilled on 2026-12-16 with Nick's approval, after a
+    timestamped copy of each run dir was taken.
+
+    #126's waves 3 and 4 were not backfilled. They ran, but the
+    orchestrator dispatched their builders itself, with no `the-looper`
+    dispatch, so no journal ever existed. The receipts show only three
+    executor agents writing journals, for waves 1, 2 and 5. Writing
+    journals for those two waves would invent records, so that run
+    keeps its `total_waves` drift.

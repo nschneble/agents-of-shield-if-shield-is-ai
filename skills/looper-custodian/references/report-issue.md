@@ -42,3 +42,12 @@ Nothing here is a checkbox — the fix is to resume the run or repair its snapsh
     listed repo; git log -S ratelimit-probe shows removal. Retire, leave a
     [[feedback-old-probe]] breadcrumb. validate-by: path-check.
   ```
+
+- **An `E-<n>` box carries a `rule:` line after its `validate-by:`.** It names the measured result that means adopt and the one that means reject; any other result is inconclusive. `apply` runs no trial without it (`references/experiment-trials.md`). The shape, placeholders only:
+
+  ```text
+  - [ ] E-<n> — <plain lead: what to try and why>.
+    <the piece it touches, the source, the verbatim claim>
+    validate-by: <runnable eval | shadow run | replay, and on what>
+    rule: adopt if <metric> <comparison> <threshold>; reject if <metric> <comparison> <threshold>
+  ```

@@ -256,6 +256,149 @@ printf '%s\n' "$out" | grep -q 'NOTHING CHECKED'
 check "NOTHING: an unparseable snapshot asserts nothing" $?
 agree "NOTHING-snapshot:"
 
+# --- Read-only waves: a queue entry with read_only: true ships on a
+#     skipped commit with no sha, but only when the journal backs it:
+#     the live _declared line carries it, or a marked _backfill line does.
+#     Anything else still drifts. ---
+mkro() { # dir, queue read_only (jq literal or null), journal: on|none|backfill
+  local d="$1" ro="$2" mode="$3" i decl
+  mkdir -p "$d"
+  for i in 1 2; do
+    decl=$(printf '{"step":"_declared","wave":%d,"dispatch":1,"reason":"initial","steps":["build","commit"]}' "$i")
+    [ "$mode" = on ] && decl=$(jq -c '.read_only = true' <<<"$decl")
+    {
+      echo "$decl"
+      echo '{"step":"build","status":"done","artifact":null}'
+      echo '{"step":"commit","status":"skipped","artifact":null}'
+      [ "$mode" = backfill ] && echo '{"step":"_backfill","read_only":true,"backfilled":"2026-12-16","reason":"eval run, zero commits"}'
+    } > "$d/wave-$i.jsonl"
+  done
+  echo '{"wave":2,"kind":"crew","agent":"the-stickler","ran":false}' > "$d/gates.jsonl"
+  jq -n --argjson ro "$ro" '{
+    goal: "fixture",
+    queue: [1, 2 | {wave: ., status: "shipped", commit: null}
+      | if $ro == null then . else .read_only = $ro end],
+    counters: {waves_shipped: 2, total_waves: 2, wave_retries: 0},
+    last_crew_wave: 0
+  }' > "$d/run-state.json"
+}
+
+r="$temp_dir/ro-green"; mkro "$r" true on
+out=$("$runner" --dir "$r" 2>&1); rc=$?
+printf '%s\n' "$out" | grep -q 'STATE DRIFT: 0 of 8 field(s) disagree with the records'
+check "READ-ONLY: declared on time, all 8 arms settle clean" $?
+agree "READ-ONLY-green:"
+printf '%s\n' "$out" | grep -q 'READ-ONLY  wave(s) 1 2: a skipped commit'
+check "READ-ONLY: the accepted waves are named, not silently exempted" $?
+! printf '%s\n' "$out" | grep -q 'BACKFILLED'
+check "READ-ONLY: an on-time declaration is not reported as a backfill" $?
+
+r="$temp_dir/ro-undeclared"; mkro "$r" null none
+out=$("$runner" --dir "$r" 2>&1); rc=$?
+printf '%s\n' "$out" | grep -q 'DRIFT  waves_shipped            snapshot 2 · journals 0'
+check "READ-ONLY: an undeclared zero-commit wave still drifts on waves_shipped" $?
+printf '%s\n' "$out" | grep -q 'DRIFT  shipped entries have sha snapshot 2'
+check "READ-ONLY: an undeclared zero-commit wave still drifts on its missing sha" $?
+printf '%s\n' "$out" | grep -q 'DRIFT  last_crew_wave           snapshot 0 · gates.jsonl 2'
+check "READ-ONLY: a crew that did not run counts on an undeclared wave, as before" $?
+agree "READ-ONLY-undeclared:"
+
+r="$temp_dir/ro-late"; mkro "$r" true none
+out=$("$runner" --dir "$r" 2>&1); rc=$?
+printf '%s\n' "$out" | grep -q 'DRIFT  read_only declared late  snapshot 2 · journals 0'
+check "LATE: a queue flag the journal never declared drifts as late" $?
+printf '%s\n' "$out" | grep -q 'DRIFT  waves_shipped            snapshot 2 · journals 0'
+check "LATE: a late flag ships nothing on a skipped commit" $?
+agree "LATE:"
+
+r="$temp_dir/ro-missing"; mkro "$r" true on; rm "$r/wave-2.jsonl"
+out=$("$runner" --dir "$r" 2>&1); rc=$?
+printf '%s\n' "$out" | grep -q 'DRIFT  read_only declared late  snapshot 1'
+check "LATE: a flagged wave with no journal at all is late" $?
+
+r="$temp_dir/ro-after"; mkro "$r" true none
+for i in 1 2; do
+  printf '{"step":"_declared","wave":%d,"dispatch":1,"reason":"initial","steps":["commit"],"read_only":true}\n' "$i" >> "$r/wave-$i.jsonl"
+done
+out=$("$runner" --dir "$r" 2>&1); rc=$?
+printf '%s\n' "$out" | grep -q 'DRIFT  waves_shipped            snapshot 2 · journals 0'
+check "LATE: a declaration appended after the commit opens a new segment and ships nothing" $?
+
+r="$temp_dir/ro-backfill"; mkro "$r" true backfill
+out=$("$runner" --dir "$r" 2>&1); rc=$?
+printf '%s\n' "$out" | grep -q 'STATE DRIFT: 0 of 8 field(s) disagree with the records'
+check "BACKFILL: a marked backfill line settles all 8 arms clean" $?
+printf '%s\n' "$out" | grep -q '^  BACKFILLED read-only wave 1, 2026-12-16: eval run, zero commits$'
+check "BACKFILL: each backfilled wave prints on its own line with date and reason" $?
+agree "BACKFILL:"
+
+r="$temp_dir/ro-backfill-bare"; mkro "$r" true backfill
+for i in 1 2; do
+  grep -v _backfill "$r/wave-$i.jsonl" > "$r/w" && mv "$r/w" "$r/wave-$i.jsonl"
+  echo '{"step":"_backfill","read_only":true,"backfilled":"2026-12-16","reason":""}' >> "$r/wave-$i.jsonl"
+done
+out=$("$runner" --dir "$r" 2>&1); rc=$?
+printf '%s\n' "$out" | grep -q 'DRIFT  read_only declared late  snapshot 2'
+check "BACKFILL: a backfill with no reason is not a backfill" $?
+
+r="$temp_dir/ro-backfill-nodate"; mkro "$r" true backfill
+for i in 1 2; do
+  grep -v _backfill "$r/wave-$i.jsonl" > "$r/w" && mv "$r/w" "$r/wave-$i.jsonl"
+  echo '{"step":"_backfill","read_only":true,"backfilled":"soon","reason":"x"}' >> "$r/wave-$i.jsonl"
+done
+out=$("$runner" --dir "$r" 2>&1); rc=$?
+printf '%s\n' "$out" | grep -q 'DRIFT  read_only declared late  snapshot 2'
+check "BACKFILL: a backfill with no date is not a backfill" $?
+
+r="$temp_dir/ro-string"; mkro "$r" '"true"' on
+out=$("$runner" --dir "$r" 2>&1); rc=$?
+printf '%s\n' "$out" | grep -q 'DRIFT  waves_shipped'
+check "READ-ONLY: the string \"true\" in the queue is not a declaration" $?
+
+r="$temp_dir/ro-sha"; mkro "$r" true on
+jq --arg sha "$real_sha" '.queue[0].commit = $sha' "$r/run-state.json" > "$r/next.json"
+mv "$r/next.json" "$r/run-state.json"
+out=$("$runner" --dir "$r" 2>&1); rc=$?
+printf '%s\n' "$out" | grep -q 'DRIFT  shipped entries have sha snapshot 1'
+check "READ-ONLY: a declared read-only entry carrying a sha drifts" $?
+agree "READ-ONLY-sha:"
+
+r="$temp_dir/ro-halted"; mkro "$r" true on
+grep -v '"commit"' "$r/wave-2.jsonl" > "$r/w2" && mv "$r/w2" "$r/wave-2.jsonl"
+out=$("$runner" --dir "$r" 2>&1); rc=$?
+printf '%s\n' "$out" | grep -q 'DRIFT  waves_shipped            snapshot 2 · journals 1'
+check "READ-ONLY: a declared wave with no commit line has not shipped" $?
+
+r="$temp_dir/ro-crew-ran"; mkro "$r" true on
+echo '{"wave":2,"kind":"crew","agent":"the-chemist","ran":true}' >> "$r/gates.jsonl"
+out=$("$runner" --dir "$r" 2>&1); rc=$?
+printf '%s\n' "$out" | grep -q 'DRIFT  last_crew_wave           snapshot 0 · gates.jsonl 2'
+check "READ-ONLY: a crew that did run on a read-only wave still counts" $?
+
+r="$temp_dir/ro-torn"; mkro "$r" true on
+echo 'not json' >> "$r/wave-2.jsonl"
+out=$("$runner" --dir "$r" 2>&1); rc=$?
+! printf '%s\n' "$out" | grep -q 'DRIFT  '
+check "TORN: a read-only wave with a torn journal drifts on no arm" $?
+printf '%s\n' "$out" | grep -q 'NOT EVALUABLE  read-only wave(s) 2: journal unparseable'
+check "TORN: the torn read-only wave is named as not evaluable" $?
+agree "TORN:"
+
+r="$temp_dir/ro-date-number"; mkro "$r" true backfill
+for i in 1 2; do
+  grep -v _backfill "$r/wave-$i.jsonl" > "$r/w" && mv "$r/w" "$r/wave-$i.jsonl"
+  echo '{"step":"_backfill","read_only":true,"backfilled":20261216,"reason":"x"}' >> "$r/wave-$i.jsonl"
+done
+out=$("$runner" --dir "$r" 2>&1); rc=$?
+[ "$rc" -eq 1 ] && printf '%s\n' "$out" | grep -q 'DRIFT  read_only declared late  snapshot 2'
+check "BACKFILL: a numeric date is late, inside the exit contract" $?
+
+r="$temp_dir/ro-dup"; mkro "$r" true on; rm "$r/wave-2.jsonl"
+jq '.queue += [.queue[1]]' "$r/run-state.json" > "$r/next.json" && mv "$r/next.json" "$r/run-state.json"
+out=$("$runner" --dir "$r" 2>&1); rc=$?
+printf '%s\n' "$out" | grep -q 'DRIFT  read_only declared late  snapshot 1 '
+check "LATE: a wave listed twice in the queue is late once" $?
+
 # --- Usage errors exit 2, never 1: the contract reserves 1 for drift,
 #     so a typo'd flag must not read as a clean-but-drifting run. ---
 "$runner" --nope >/dev/null 2>&1; rc=$?
@@ -272,6 +415,6 @@ echo
 # prints "all tests passed" off a zero failure counter, so the count is
 # verified too. Pegged at the exact number of arms, not a round number
 # under it — slack here is arms that can be deleted in silence.
-[ "$checks" -eq 61 ] || { printf 'FAIL  %d assertion(s) ran, expected exactly 61\n' "$checks"; fails=$((fails + 1)); }
+[ "$checks" -eq 89 ] || { printf 'FAIL  %d assertion(s) ran, expected exactly 89\n' "$checks"; fails=$((fails + 1)); }
 if [ "$fails" -eq 0 ]; then echo "all loop-state-audit tests passed ($checks assertions)"; exit 0
 else echo "$fails loop-state-audit test(s) FAILED"; exit 1; fi
