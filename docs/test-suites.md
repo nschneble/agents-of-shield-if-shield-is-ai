@@ -251,6 +251,24 @@ that is not a full commit id keeps with no compare, and a head present
 locally is decided by `git merge-base`, with no compare row to fall back on.
 A tip already on main, rooted at an older main commit, never reaps by
 containment on either path.
+`--repo .` must print the same plan as the absolute root, since the
+repo name keys every index cite.
+A READ-ONLY run reaps only when finished and audit-clean. Each zero-commit
+branch starts from one shape: two read-only, shipped, journal-backed waves
+and a `pass: "final"` crew line. `ro-clean` reaps, and `--apply` archives
+it. `ro-drift` miscounts a wave, `ro-partial` drops the flag on one wave,
+and `ro-pending` leaves one wave pending with its journal stopped before
+the commit, which the audit alone passes; each keeps the old `merged tip,
+no recorded commit` reason. `ro-held` owes all five things a finished run
+must not, and its reason names each; `ro-cleanup`, `ro-question`,
+`ro-paused`, `ro-no-final` and `ro-gating` owe one each, and
+`ro-cleanup-ran` has a batch whose wave already ran, so it reaps.
+`ro-backfilled` passes on a `_backfill` line and must say `1 backfilled`.
+`ro-answered` moved its question to `answered_questions`, so it reaps;
+`ro-answered-bad` gave it a blank answer, fails the audit and keeps.
+`ro-open` has an open PR and keeps on it. The reap calls the real
+`loop-state-audit.sh` and `loop-counters.sh`, so the drift arm and the
+gating hold are those scripts' verdicts, not a stub.
 The E2E arm runs the real `custodian-history.sh` ingest, then reap: a
 `gates.jsonl` rewritten under reused cites must be kept until the next
 ingest, then reap, including one that differs only in `blockers`, `ran` or
@@ -521,6 +539,31 @@ Five properties the audit's honesty depends on:
   hold no journals; each oracle must decline rather than report the
   schema gap as lost position. Caught by sweeping real dirs in
   sibling repos, where the first cut reddened every arm of all four.
+- A READ-ONLY WAVE IS DECLARED, NEVER INFERRED. A queue entry with
+  `read_only: true` ships on a skipped commit, carries no sha, and a
+  crew line that did not run on it is not a crew pass. The same
+  records with no declaration, or with the string `"true"`, still
+  drift, so a wave that silently failed to commit cannot pass as an
+  eval. Four experiment runs (#116 to #126) read 4 of 6 or 7 arms as
+  DRIFT before the declaration existed.
+- A LATE FLAG IS DRIFT, A BACKFILL IS LOUD. The queue flag counts
+  only when the live `_declared` line also carries it, or a `_backfill`
+  line with a date and a reason does. A flag with neither, a missing
+  journal, or a declaration appended after the commit each drift.
+  A backfill passes but prints its own `BACKFILLED` line, so the
+  exception stays visible. A whole journal can be a backfill: a
+  `_declared` line carrying `backfilled` and `backfill_reason` is
+  printed as one and never counts as on time, and without a
+  `backfill_reason` it is late. The dispatch `reason` (`initial`) never
+  stands in for it.
+- AN ANSWER IS CHECKED ONLY WHERE ONE EXISTS. The `answered_questions`
+  arm runs only when the key is present, so the GREEN fixture still
+  counts 7 arms and the answered fixture counts 8. A valid set, one
+  entry per outcome and a leap day, settles clean. Each red case breaks
+  one rule (a blank or missing answer, a blank question, `2026-02-30`,
+  a numeric date, an outcome outside the enum, a `new-ask` citing an
+  undeclared or no ask, a bare-string entry, a non-array) and must
+  print its own `INVALID` line.
 
 ## looper-custodian-cron
 

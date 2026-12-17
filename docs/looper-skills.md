@@ -280,8 +280,10 @@ Governing rail: custodian proposes, human disposes. Read-only/regenerable
 work auto-applies. Anything that writes a memory or an agent lands as a
 checkbox and applies only through a human-checked `apply` step, which is
 previewable and reversible: `scripts/custodian-backup.sh` snapshots before the
-first edit and `undo` restores that snapshot. Design rationale + full decision
-log live in `docs/decisions/looper-custodian.md`.
+first edit and `undo` restores that snapshot. A ticked research experiment
+runs last in that step, as one `loop-de-looper` trial at a time on its own
+branch, and `undo` leaves the trial's branch and PR alone. Design rationale +
+full decision log live in `docs/decisions/looper-custodian.md`.
 
 ---
 
