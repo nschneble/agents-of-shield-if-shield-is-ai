@@ -182,6 +182,14 @@ lsa-ro-backfilled-decl-ignored|loop-state-audit.sh|loop-state-audit.test.sh|s% \
 lsa-ro-backfill-reason-from-dispatch|loop-state-audit.sh|loop-state-audit.test.sh|s% \| \.reason = \.backfill_reason\]%]%
 lsa-ro-crew-drops-every-norun|loop-state-audit.sh|loop-state-audit.test.sh|s%\(\.ran == false and \(\(\.wave as \$w \| \$r \+ \$u \| index\(\$w\)\) != null\)\) \| not%(.ran == false) | not%
 lsa-ro-crew-zero-dropped|loop-state-audit.sh|loop-state-audit.test.sh|s%gates_last_crew=0\n%:\n%
+lsa-answered-arm-off|loop-state-audit.sh|loop-state-audit.test.sh|s/has\("answered_questions"\)/has("zz")/
+lsa-answered-uncounted|loop-state-audit.sh|loop-state-audit.test.sh|s/cmp_field "answered questions valid" "\$bad_count"/cmp_field "answered questions valid" "0"/
+lsa-answered-not-array-ok|loop-state-audit.sh|loop-state-audit.test.sh|s/if \(\.answered_questions \| type\) != "array" then "is not an array"/if false then ""/
+lsa-answered-question-unchecked|loop-state-audit.sh|loop-state-audit.test.sh|s/\(\.question \| type\) != "string" or/false and/
+lsa-answered-answer-unchecked|loop-state-audit.sh|loop-state-audit.test.sh|s/\(\.answer \| type\) != "string" or/false and/
+lsa-answered-date-shape-only|loop-state-audit.sh|loop-state-audit.test.sh|s/\n\s*or \(\.answered \| day\) != \.answered//
+lsa-answered-outcome-open|loop-state-audit.sh|loop-state-audit.test.sh|s/IN\("new-ask", "dropped", "resolved"\)/true/
+lsa-answered-ask-unchecked|loop-state-audit.sh|loop-state-audit.test.sh|s/elif \.outcome == "new-ask" and/elif false and/
 lc-shipped-not-counted|loop-counters.sh|loop-counters.test.sh|s/waves_shipped"\) \+ 1/waves_shipped") + 0/
 lc-since-crew-not-counted|loop-counters.sh|loop-counters.test.sh|s/waves_since_crew"\) \+ 1/waves_since_crew") + 0/
 lc-files-not-summed|loop-counters.sh|loop-counters.test.sh|s/n\("cumulative_files_changed"\) \+ \$o\.files_changed/n("cumulative_files_changed")/

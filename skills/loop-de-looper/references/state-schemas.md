@@ -131,6 +131,15 @@ violation. When receipts cover a meaningful span, G3 can retire into it.
   "open_questions": [
     "<a crew finding implying scope the contract does not carry>"
   ],
+  "answered_questions": [
+    {
+      "question": "<the open_questions entry, verbatim>",
+      "answer": "<the user's answer>",
+      "answered": "2026-12-17",
+      "outcome": "new-ask", // "new-ask" | "dropped" | "resolved"
+      "ask": "A3" // new-ask only: the id it was appended as
+    }
+  ],
   "counters": {
     "waves_shipped": 1,
     "waves_since_crew": 1,
@@ -162,9 +171,9 @@ violation. When receipts cover a meaningful span, G3 can retire into it.
 }
 ```
 
-`goal_contract` is written once, at the end of Step 1, and the run never edits it afterwards — a run that grows its own contract can always justify whatever it did. Only the user changes it: an ask they add, by answering an open question with new work or mid-run, is appended as the next `A<N>` with `added_by: "user, <date>"` and their words verbatim, and gets a queued wave; an ask they withdraw keeps its entry, marked `status: "dropped"` with who dropped it and why, so ask ids stay resolvable for `loop-finding-audit.sh`. `queue[].closes` names which asks a wave is meant to close, which is what makes "shipped 9 waves, ask A2 unstarted" visible in the snapshot rather than only in hindsight. `cleanup_batch` accumulates every finding the severity floor did not gate, and drains in one terminal wave; `open_questions` holds what the crew surfaced that the contract does not cover, and drains only by the user answering.
+`goal_contract` is written once, at the end of Step 1, and the run never edits it afterwards — a run that grows its own contract can always justify whatever it did. Only the user changes it: an ask they add, by answering an open question with new work or mid-run, is appended as the next `A<N>` with `added_by: "user, <date>"` and their words verbatim, and gets a queued wave; an ask they withdraw keeps its entry, marked `status: "dropped"` with who dropped it and why, so ask ids stay resolvable for `loop-finding-audit.sh`. `queue[].closes` names which asks a wave is meant to close, which is what makes "shipped 9 waves, ask A2 unstarted" visible in the snapshot rather than only in hindsight. `cleanup_batch` accumulates every finding the severity floor did not gate, and drains in one terminal wave; `open_questions` holds what the crew surfaced that the contract does not cover, and drains only by the user answering: the orchestrator then moves the entry to `answered_questions` with the answer, the date and an `outcome` — `new-ask` when it became an ask (appended by the rule above; `ask` names its id), `dropped` when the user declined it, `resolved` when it needed no new work. `loop-state-audit.sh` checks each answered entry: a question and a non-empty answer, a real `YYYY-MM-DD`, an outcome from the three, and a `new-ask` whose `ask` the contract declares.
 
-This file is the one of the three that gets overwritten, so it is the only one that can silently lose position while the records beside it stay correct. `~/.claude/scripts/loop-state-audit.sh` compares it against them — the journals settle `waves_shipped`, `total_waves` (one per wave plus one per retry), `wave_retries` and the queue's shipped entries, `gates.jsonl` settles `last_crew_wave`, and git settles the shas those entries name. Run it before trusting a snapshot on resume (SKILL.md `## State tracking`); exit 0 means every arm was compared and agreed, 1 means a named field disagreed and the records win, 2 means the audit could not settle everything it exists to settle. The `pr` arm is opt-in behind `--pr` because it needs the network.
+This file is the one of the three that gets overwritten, so it is the only one that can silently lose position while the records beside it stay correct. `~/.claude/scripts/loop-state-audit.sh` compares it against them — the journals settle `waves_shipped`, `total_waves` (one per wave plus one per retry), `wave_retries` and the queue's shipped entries, `gates.jsonl` settles `last_crew_wave`, and git settles the shas those entries name. Run it before trusting a snapshot on resume (SKILL.md `## State tracking`); exit 0 means every arm was compared and agreed, 1 means a named field disagreed and the records win (or an `answered_questions` entry is invalid: fix the entry), 2 means the audit could not settle everything it exists to settle. The `pr` arm is opt-in behind `--pr` because it needs the network.
 
 A queue entry may carry `read_only: true`, set at Step 1 for a wave whose deliverable is a result, not a commit. The wave's `_declared` line carries it too, and only then does the audit ship it on a `skipped` commit with no sha; otherwise it drifts as declared late (decision 35, `docs/decisions/looper-custodian.md`). Its outcome is `shipped: true`, `files_changed: 0`, `touched_product: false`.
 

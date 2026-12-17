@@ -423,6 +423,42 @@ out=$("$runner" --dir "$r" 2>&1); rc=$?
 printf '%s\n' "$out" | grep -q 'DRIFT  read_only declared late  snapshot 2'
 check "BACKFILL: a backfilled declaration with no backfill_reason is late" $?
 
+# --- ANSWERED: an answered open question carries its answer, a real date
+#     and a closed outcome; a new-ask names an ask the contract holds. ---
+ans_fixture() { # dir, jq filter over the valid answered set
+  mkrun "$1" 2
+  jq '.goal_contract = {asks: [{id: "A1"}, {id: "A2", added_by: "user, 2026-12-17"}]}
+    | .open_questions = []
+    | .answered_questions = [
+        {question: "q1", answer: "yes, add it", answered: "2026-12-17", outcome: "new-ask", ask: "A2"},
+        {question: "q2", answer: "not wanted", answered: "2026-12-16", outcome: "dropped"},
+        {question: "q3", answer: "already done", answered: "2024-02-29", outcome: "resolved"}]
+    | '"$2" "$1/run-state.json" > "$1/next.json" && mv "$1/next.json" "$1/run-state.json"
+}
+a="$temp_dir/answered-ok"; ans_fixture "$a" '.'
+out=$("$runner" --dir "$a" 2>&1); rc=$?
+[ "$rc" -eq 0 ] && printf '%s\n' "$out" | grep -q '^  ok     answered questions valid snapshot 0 · schema 0$' \
+  && printf '%s\n' "$out" | grep -q 'STATE DRIFT: 0 of 8 field(s) disagree with the records'
+check "ANSWERED: a valid answered set is compared and settles clean" $?
+ans_red() { # desc, jq filter, expected INVALID note tail
+  local d="$temp_dir/answered-$checks"
+  ans_fixture "$d" "$2"
+  out=$("$runner" --dir "$d" 2>&1); rc=$?
+  [ "$rc" -eq 1 ] && printf '%s\n' "$out" | grep -q 'DRIFT  answered questions valid snapshot 1 · schema 0' \
+    && printf '%s\n' "$out" | grep -qxF "  INVALID  answered_questions $3"
+  check "ANSWERED: $1" $?
+}
+ans_red "a blank answer reddens" '.answered_questions[1].answer = " "' 'entry 2 has no answer'
+ans_red "a missing answer reddens" '.answered_questions[2] |= del(.answer)' 'entry 3 has no answer'
+ans_red "a blank question reddens" '.answered_questions[0].question = ""' 'entry 1 has no question'
+ans_red "an impossible date reddens" '.answered_questions[1].answered = "2026-02-30"' 'entry 2 answered is not a real YYYY-MM-DD date'
+ans_red "a numeric date reddens" '.answered_questions[1].answered = 20261216' 'entry 2 answered is not a real YYYY-MM-DD date'
+ans_red "an outcome outside the enum reddens" '.answered_questions[2].outcome = "done"' 'entry 3 outcome is not new-ask|dropped|resolved'
+ans_red "a new-ask citing an undeclared ask reddens" '.answered_questions[0].ask = "A9"' 'entry 1 is a new-ask whose ask is not a goal_contract id'
+ans_red "a new-ask with no ask reddens" '.answered_questions[0] |= del(.ask)' 'entry 1 is a new-ask whose ask is not a goal_contract id'
+ans_red "an entry that is a bare string reddens" '.answered_questions[1] = "q2"' 'entry 2 is not an object'
+ans_red "a non-array reddens" '.answered_questions = {}' 'is not an array'
+
 # --- Usage errors exit 2, never 1: the contract reserves 1 for drift,
 #     so a typo'd flag must not read as a clean-but-drifting run. ---
 "$runner" --nope >/dev/null 2>&1; rc=$?
@@ -439,6 +475,6 @@ echo
 # prints "all tests passed" off a zero failure counter, so the count is
 # verified too. Pegged at the exact number of arms, not a round number
 # under it — slack here is arms that can be deleted in silence.
-[ "$checks" -eq 92 ] || { printf 'FAIL  %d assertion(s) ran, expected exactly 92\n' "$checks"; fails=$((fails + 1)); }
+[ "$checks" -eq 103 ] || { printf 'FAIL  %d assertion(s) ran, expected exactly 103\n' "$checks"; fails=$((fails + 1)); }
 if [ "$fails" -eq 0 ]; then echo "all loop-state-audit tests passed ($checks assertions)"; exit 0
 else echo "$fails loop-state-audit test(s) FAILED"; exit 1; fi

@@ -1141,3 +1141,31 @@ violations: 0`. Meanwhile this spec's own extraction was shaped around
     `--repo .` used to name the repo `.`, so every index cite missed and
     each gated dir read as an ingest gap. The reap now resolves the root
     to an absolute path first.
+
+37. **An answered open question moves to `answered_questions`.**
+    `state-schemas.md` said `open_questions` "drains only by the user
+    answering", but nothing ever removed an entry, and a bare string
+    has nowhere to keep the answer. Once the reap held any run with an
+    open question, a finished run with one was kept forever. Now the
+    orchestrator moves an answered entry to `answered_questions` as
+    `{question, answer, answered, outcome}`. The outcome is `new-ask`,
+    with `ask` naming the `A<N>` it was appended as under the existing
+    goal-contract rule, `dropped`, or `resolved` when no new work
+    followed. The reap still reads only `open_questions`.
+
+    `loop-state-audit.sh` checks the moved entries, because it already
+    validates the snapshot against itself (the sha arm) and the reap
+    calls it, so a malformed answer also blocks the archive.
+    `loop-finding-audit.sh` was the other candidate, but it stops
+    before any arm when a run has no `gates.jsonl`, as #94 does. The
+    arm runs only when the key exists, so older snapshots keep their
+    arm count. Each entry needs a question, a non-blank answer, a date
+    that survives a round trip through `strptime` (so `2026-02-30`
+    fails), an outcome from the three, and, for `new-ask`, an `ask`
+    the contract declares.
+
+    #94's three questions (E-5, E-4, E-7) were moved on 2026-12-17 with
+    Nick's approval, after a timestamped backup of the run dir. The
+    #94 apply comment left them as observations for a future run, and
+    no later record resolves any of them, so each reads `resolved`
+    with that gap stated in its answer rather than an invented one.

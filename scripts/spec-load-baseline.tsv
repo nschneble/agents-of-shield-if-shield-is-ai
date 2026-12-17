@@ -303,7 +303,11 @@
 #
 # +317 always on custodian-run: Phase A names the finished read-only reap
 # reason, and phase-detail.md lists what a run still owes that keeps it.
-orchestrator-run	28034	1898
+#
+# +203 always on orchestrator-run: state-schemas.md defines the drain of
+# open_questions into answered_questions, the audit arm that checks it, and
+# what exit 1 means for an invalid entry.
+orchestrator-run	28237	1898
 pre-flight	2452	2617
 orchestrated-wave	17780	10410
 crew-agent	13738	0

@@ -557,6 +557,8 @@ ro_run ro-cleanup '.cleanup_batch = [{wave: 2}]'
 ro_run ro-cleanup-ran '.cleanup_batch = [{wave: 2}] | .counters.cleanup_waves = 1'
 ro_run ro-question '.open_questions = ["q?"]'
 ro_run ro-paused '.usage.paused = true'
+ro_run ro-answered '.answered_questions = [{question: "q?", answer: "a", answered: "2026-12-17", outcome: "resolved"}]'
+ro_run ro-answered-bad '.answered_questions = [{question: "q?", answer: "", answered: "2026-12-17", outcome: "resolved"}]'
 ro_run ro-no-final '.' '{"wave":2,"kind":"crew","pass":"interim","agent":"the-stickler","ran":false}'
 ro_run ro-gating '.last_crew_wave = 2' \
   '{"wave":2,"kind":"crew","pass":"final","agent":"the-stickler","ran":true,"gates":true}'
@@ -584,6 +586,10 @@ has $'keep\tro-question\tkept (read-only run not finished: open questions unansw
 check "READ-ONLY: an unanswered open question keeps" $?
 has $'keep\tro-paused\tkept (read-only run not finished: paused on the usage window)'
 check "READ-ONLY: a run paused on the usage window keeps" $?
+has $'reap\tro-answered\tfinished read-only run (audit clean)'
+check "READ-ONLY: a question moved to answered_questions no longer keeps" $?
+has $'keep\tro-answered-bad\tkept (merged tip, no recorded commit)'
+check "READ-ONLY: an answered question with no answer fails the audit and keeps" $?
 has $'keep\tro-no-final\tkept (read-only run not finished: no final crew logged)'
 check "READ-ONLY: a run with no final crew line keeps" $?
 has $'keep\tro-gating\tkept (read-only run not finished: gating finding open or gate log unreadable)'

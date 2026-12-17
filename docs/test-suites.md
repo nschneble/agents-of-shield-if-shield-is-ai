@@ -264,6 +264,8 @@ must not, and its reason names each; `ro-cleanup`, `ro-question`,
 `ro-paused`, `ro-no-final` and `ro-gating` owe one each, and
 `ro-cleanup-ran` has a batch whose wave already ran, so it reaps.
 `ro-backfilled` passes on a `_backfill` line and must say `1 backfilled`.
+`ro-answered` moved its question to `answered_questions`, so it reaps;
+`ro-answered-bad` gave it a blank answer, fails the audit and keeps.
 `ro-open` has an open PR and keeps on it. The reap calls the real
 `loop-state-audit.sh` and `loop-counters.sh`, so the drift arm and the
 gating hold are those scripts' verdicts, not a stub.
@@ -554,6 +556,14 @@ Five properties the audit's honesty depends on:
   printed as one and never counts as on time, and without a
   `backfill_reason` it is late. The dispatch `reason` (`initial`) never
   stands in for it.
+- AN ANSWER IS CHECKED ONLY WHERE ONE EXISTS. The `answered_questions`
+  arm runs only when the key is present, so the GREEN fixture still
+  counts 7 arms and the answered fixture counts 8. A valid set, one
+  entry per outcome and a leap day, settles clean. Each red case breaks
+  one rule (a blank or missing answer, a blank question, `2026-02-30`,
+  a numeric date, an outcome outside the enum, a `new-ask` citing an
+  undeclared or no ask, a bare-string entry, a non-array) and must
+  print its own `INVALID` line.
 
 ## looper-custodian-cron
 

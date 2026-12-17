@@ -223,6 +223,30 @@ if [ "$legacy_queue" -eq 0 ]; then
   cmp_field "shipped entries have sha" "$missing_sha" "0" "snapshot"
 fi
 
+# an answered question keeps its answer, date and outcome checkable
+if [ "$(jq -r 'has("answered_questions")' "$STATE")" = "true" ]; then
+  bad_answers=$(jq -r '
+    [.goal_contract? | objects | .asks? | arrays | .[] | objects | .id | strings] as $ids
+    | def day: try (strptime("%Y-%m-%d") | mktime | strftime("%Y-%m-%d")) catch null;
+    if (.answered_questions | type) != "array" then "is not an array"
+    else .answered_questions | to_entries[] | "entry \(.key + 1)" as $n | .value
+      | if type != "object" then "\($n) is not an object"
+        elif (.question | type) != "string" or (.question | test("\\S") | not) then "\($n) has no question"
+        elif (.answer | type) != "string" or (.answer | test("\\S") | not) then "\($n) has no answer"
+        elif (.answered | type) != "string" or (.answered | test("^[0-9]{4}-[0-9]{2}-[0-9]{2}$") | not)
+          or (.answered | day) != .answered then "\($n) answered is not a real YYYY-MM-DD date"
+        elif (.outcome | IN("new-ask", "dropped", "resolved") | not) then "\($n) outcome is not new-ask|dropped|resolved"
+        elif .outcome == "new-ask" and (.ask as $a | any($ids[]; . == $a) | not)
+          then "\($n) is a new-ask whose ask is not a goal_contract id"
+        else empty end
+    end' "$STATE") || bad_answers="could not be read"
+  bad_count=$(printf '%s' "$bad_answers" | grep -c . || true)
+  cmp_field "answered questions valid" "$bad_count" "0" "schema"
+  while IFS= read -r why; do
+    if [ -n "$why" ]; then notes+=("INVALID  answered_questions $why"); fi
+  done <<< "$bad_answers"
+fi
+
 # PR arm is opt-in (only one leaving the machine): ask GitHub, don't guess
 if [ "$CHECK_PR" -eq 1 ]; then
   if live=$(gh pr list --head "$BRANCH" --state all --json number --jq '.[0].number // "none"' 2>/dev/null); then
