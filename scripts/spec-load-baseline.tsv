@@ -294,10 +294,19 @@
 # +188 always / +11 conditional on custodian-run: Phase E writes a
 # measurable rule: line on every actionable E-<n> box (SKILL.md), shaped in
 # report-issue.md, which the cron reads when it writes the issue.
-orchestrator-run	27978	1898
+#
+# +56 always on orchestrator-run / +115 conditional on custodian-run: a
+# wave the orchestrator runs itself writes its own journal (decision 36).
+#
+# +28 always on orchestrated-wave: the-looper.md's Step journal names the
+# same exception, so its own spec no longer reads as sole writer.
+#
+# +317 always on custodian-run: Phase A names the finished read-only reap
+# reason, and phase-detail.md lists what a run still owes that keeps it.
+orchestrator-run	28034	1898
 pre-flight	2452	2617
-orchestrated-wave	17752	10410
+orchestrated-wave	17780	10410
 crew-agent	13738	0
-custodian-run	22449	10019
+custodian-run	22766	10134
 defend-run	8086	0
 declutter-run	6661	0

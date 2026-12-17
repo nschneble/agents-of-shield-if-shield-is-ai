@@ -208,7 +208,7 @@ Contract:
 
 ## wave-N.jsonl line shapes
 
-The per-wave step journal — one file per wave in the same branch-keyed dir, named for its wave (`wave-3.jsonl`), appended by `the-looper`, never by the orchestrator. Two line kinds.
+The per-wave step journal — one file per wave in the same branch-keyed dir, named for its wave (`wave-3.jsonl`), appended by `the-looper`, never by the orchestrator, except for a wave it runs itself with no `the-looper` dispatch: it then writes the `_declared` line (`"executor": "orchestrator"`, plus `read_only` when it applies) before any state write, and the `commit` line at the end. Two line kinds.
 
 Declaration, written BEFORE step one runs:
 

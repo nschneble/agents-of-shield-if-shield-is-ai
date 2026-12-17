@@ -157,6 +157,12 @@ has $'skip\t.claude/.cc-writes\tnot a branch name'; check "PLAN: a dot-dir is sk
 has $'summary\trepo\treap=4 keep=13 clear=2 failed=0 mode=plan'; check "PLAN: summary counts every dir" $?
 [ "$(tree)" = "$before" ]; check "PLAN: deletes nothing without --apply" $?
 
+run "$runner"; abs_out=$out
+run sh -c 'cd "$1" && shift && exec "$@"' _ "$repo" "$runner" --repo .
+[ "$out" = "$abs_out" ]; check "RELATIVE: --repo . gives the same plan as the absolute root" $?
+has $'summary\trepo\treap=4 keep=13 clear=2 failed=0 mode=plan'
+check "RELATIVE: --repo . names the repo, not ." $?
+
 # --- --default spelled as a ref still guards the default branch's dir ---
 gitq update-ref refs/remotes/origin/main main
 for spelling in origin/main refs/heads/main refs/remotes/origin/main; do
@@ -518,6 +524,83 @@ check "REPO FLAG: a real --repo beats a non-repo env REPO_ROOT (got $rc)" $?
 run env GIT_CEILING_DIRECTORIES="$temp_dir" "$runner" --repo "$temp_dir/notrepo"
 [ "$rc" -eq 2 ] && has "not a git repo: $temp_dir/notrepo"
 check "REPO FLAG: a non-repo --repo beats a real env REPO_ROOT (got $rc)" $?
+
+# --- read-only runs: a finished, journal-backed, audit-clean zero-commit
+#     run reaps; drift, a partial flag, an unfinished wave, work the run
+#     still owes or an open PR keeps ---
+case=readonly; mkdir -p "$temp_dir/$case"; : > "$temp_dir/$case/gh.tsv"
+repo="$temp_dir/$case/repo"; home="$temp_dir/$case/custodian"; loops="$repo/local/loops"
+mkdir -p "$repo" "$home" && git init -q -b main "$repo" || die_temp "readonly init failed"
+gitq commit -q --allow-empty -m seed || die_temp "readonly seed failed"
+gitq remote add origin "$temp_dir/no-such-origin.git" && gitq update-ref refs/remotes/origin/main main \
+  && gitq symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main || die_temp "readonly origin failed"
+ro_run() { # branch, jq filter on two read-only shipped waves, [gate line]
+  local i
+  gitq branch -q "$1" main || die_temp "branch $1 failed"
+  mkdir -p "$loops/$1"
+  for i in 1 2; do
+    printf '{"step":"_declared","wave":%d,"dispatch":1,"reason":"initial","steps":["commit"],"read_only":true}\n{"step":"commit","status":"skipped","artifact":null}\n' "$i" \
+      > "$loops/$1/wave-$i.jsonl"
+  done
+  jq -n "{queue: [1, 2 | {wave: ., status: \"shipped\", commit: null, read_only: true}],
+    counters: {waves_shipped: 2, total_waves: 2, wave_retries: 0}, last_crew_wave: 0} | $2" \
+    > "$loops/$1/run-state.json"
+  echo "${3:-$final_crew}" > "$loops/$1/gates.jsonl"
+  index_all "$1"
+}
+final_crew='{"wave":2,"kind":"crew","pass":"final","agent":"the-stickler","ran":false}'
+ro_run ro-clean '.'
+ro_run ro-held '.cleanup_batch = [{wave: 2}] | .open_questions = ["q?"] | .usage.paused = true
+  | .last_crew_wave = 2' \
+  '{"wave":2,"kind":"crew","agent":"the-diamantaire","ran":true,"gates":true}'
+ro_run ro-cleanup '.cleanup_batch = [{wave: 2}]'
+ro_run ro-cleanup-ran '.cleanup_batch = [{wave: 2}] | .counters.cleanup_waves = 1'
+ro_run ro-question '.open_questions = ["q?"]'
+ro_run ro-paused '.usage.paused = true'
+ro_run ro-no-final '.' '{"wave":2,"kind":"crew","pass":"interim","agent":"the-stickler","ran":false}'
+ro_run ro-gating '.last_crew_wave = 2' \
+  '{"wave":2,"kind":"crew","pass":"final","agent":"the-stickler","ran":true,"gates":true}'
+ro_run ro-backfilled '.'
+jq -c 'del(.read_only)' "$loops/ro-backfilled/wave-1.jsonl" > "$loops/ro-backfilled/w" \
+  && echo '{"step":"_backfill","read_only":true,"backfilled":"2026-12-16","reason":"r"}' >> "$loops/ro-backfilled/w" \
+  && mv "$loops/ro-backfilled/w" "$loops/ro-backfilled/wave-1.jsonl"
+ro_run ro-drift '.counters.waves_shipped = 3'
+ro_run ro-partial '.queue[1].read_only = false'
+ro_run ro-pending '.queue[1].status = "pending" | .counters.waves_shipped = 1'
+grep -v '"step":"commit"' "$loops/ro-pending/wave-2.jsonl" > "$loops/ro-pending/w" \
+  && mv "$loops/ro-pending/w" "$loops/ro-pending/wave-2.jsonl"
+ro_run ro-open '.'
+printf 'open\tro-open\t9\t\n' >> "$temp_dir/$case/gh.tsv"
+run "$runner"
+has $'reap\tro-clean\tfinished read-only run (audit clean)'
+check "READ-ONLY: a finished audit-clean read-only run reaps" $?
+has $'keep\tro-held\tkept (read-only run not finished: cleanup batch not run, open questions unanswered, paused on the usage window, no final crew logged, gating finding open or gate log unreadable)'
+check "READ-ONLY: a run still owing work names every hold" $?
+has $'keep\tro-cleanup\tkept (read-only run not finished: cleanup batch not run)'
+check "READ-ONLY: an unrun cleanup batch keeps" $?
+has $'reap\tro-cleanup-ran\tfinished read-only run (audit clean)'
+check "READ-ONLY: a cleanup batch whose wave ran does not keep" $?
+has $'keep\tro-question\tkept (read-only run not finished: open questions unanswered)'
+check "READ-ONLY: an unanswered open question keeps" $?
+has $'keep\tro-paused\tkept (read-only run not finished: paused on the usage window)'
+check "READ-ONLY: a run paused on the usage window keeps" $?
+has $'keep\tro-no-final\tkept (read-only run not finished: no final crew logged)'
+check "READ-ONLY: a run with no final crew line keeps" $?
+has $'keep\tro-gating\tkept (read-only run not finished: gating finding open or gate log unreadable)'
+check "READ-ONLY: an open gating finding keeps" $?
+has $'reap\tro-backfilled\tfinished read-only run (audit clean, 1 backfilled)'
+check "READ-ONLY: a reap passed by a backfill says how many waves" $?
+has $'keep\tro-drift\tkept (merged tip, no recorded commit)'
+check "READ-ONLY: a read-only run whose audit drifts stays kept" $?
+has $'keep\tro-partial\tkept (merged tip, no recorded commit)'
+check "READ-ONLY: a run with one wave not read-only stays kept" $?
+has $'keep\tro-pending\tkept (merged tip, no recorded commit)'
+check "READ-ONLY: an unfinished read-only run stays kept" $?
+has $'keep\tro-open\tkept (open PR #9)'
+check "READ-ONLY: an open PR still keeps a clean read-only run" $?
+run "$runner" --apply
+[ ! -e "$loops/ro-clean" ] && [ -f "$loops/.archive/$(date +%Y-%m-%d)/ro-clean/run-state.json" ]
+check "READ-ONLY: --apply archives the clean run, never deletes it" $?
 
 repo="$temp_dir/bare"; mkdir -p "$repo"; git init -q -b main "$repo"
 gitq commit -q --allow-empty -m seed

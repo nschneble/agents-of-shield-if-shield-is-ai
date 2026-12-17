@@ -73,12 +73,14 @@ for j in "$DIR"/wave-*.jsonl; do
   fi
   declared_waves+=("$n")
   retry_dispatches=$(( retry_dispatches + $(jq -s '[.[] | select(.step == "_declared" and .reason == "retry")] | length' "$j") ))
-  # a read-only claim needs the live declaration or a marked backfill line
+  # read-only needs the live declaration, or a backfill that gets printed
   ro=false
   if jq -e --arg n "$n" 'index($n | tonumber) != null' <<<"$claimed" >/dev/null; then
     ro_class=$(jq -rs '
-      if (map(select(.step == "_declared")) | last | .read_only) == true then "on-time"
-      else (map(select(.step == "_backfill" and .read_only == true
+      (map(select(.step == "_declared")) | last) as $l
+      | if $l.read_only == true and ($l | has("backfilled") | not) then "on-time"
+      else (map(select(.step == "_backfill")) + [$l | select(. != null and has("backfilled")) | .reason = .backfill_reason]
+        | map(select(.read_only == true
           and ((.backfilled // "") | type == "string" and test("^[0-9]{4}-[0-9]{2}-[0-9]{2}$"))
           and ((.reason // "") | type == "string" and length > 0))) | last) as $b
         | if $b == null then "late" else "backfilled \($b.backfilled): \($b.reason)" end

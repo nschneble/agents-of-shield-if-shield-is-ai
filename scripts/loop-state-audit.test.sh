@@ -364,7 +364,7 @@ check "READ-ONLY: a declared read-only entry carrying a sha drifts" $?
 agree "READ-ONLY-sha:"
 
 r="$temp_dir/ro-halted"; mkro "$r" true on
-grep -v '"commit"' "$r/wave-2.jsonl" > "$r/w2" && mv "$r/w2" "$r/wave-2.jsonl"
+grep -v '"step":"commit"' "$r/wave-2.jsonl" > "$r/w2" && mv "$r/w2" "$r/wave-2.jsonl"
 out=$("$runner" --dir "$r" 2>&1); rc=$?
 printf '%s\n' "$out" | grep -q 'DRIFT  waves_shipped            snapshot 2 · journals 1'
 check "READ-ONLY: a declared wave with no commit line has not shipped" $?
@@ -399,6 +399,30 @@ out=$("$runner" --dir "$r" 2>&1); rc=$?
 printf '%s\n' "$out" | grep -q 'DRIFT  read_only declared late  snapshot 1 '
 check "LATE: a wave listed twice in the queue is late once" $?
 
+r="$temp_dir/ro-whole-backfill"; mkro "$r" true on
+for i in 1 2; do
+  {
+    printf '{"step":"_declared","wave":%d,"dispatch":1,"reason":"initial","steps":["commit"],"read_only":true,"backfilled":"2026-12-17","backfill_reason":"no journal at the time"}\n' "$i"
+    echo '{"step":"commit","status":"skipped","artifact":null}'
+  } > "$r/wave-$i.jsonl"
+done
+out=$("$runner" --dir "$r" 2>&1); rc=$?
+printf '%s\n' "$out" | grep -q 'STATE DRIFT: 0 of 8 field(s) disagree with the records'
+check "BACKFILL: a whole journal written as a backfill settles clean" $?
+printf '%s\n' "$out" | grep -q '^  BACKFILLED read-only wave 2, 2026-12-17: no journal at the time$'
+check "BACKFILL: a backfilled declaration prints, never passes as on time" $?
+
+r="$temp_dir/ro-whole-backfill-bare"; mkro "$r" true on
+for i in 1 2; do
+  {
+    printf '{"step":"_declared","wave":%d,"dispatch":1,"reason":"initial","steps":["commit"],"read_only":true,"backfilled":"2026-12-17"}\n' "$i"
+    echo '{"step":"commit","status":"skipped","artifact":null}'
+  } > "$r/wave-$i.jsonl"
+done
+out=$("$runner" --dir "$r" 2>&1); rc=$?
+printf '%s\n' "$out" | grep -q 'DRIFT  read_only declared late  snapshot 2'
+check "BACKFILL: a backfilled declaration with no backfill_reason is late" $?
+
 # --- Usage errors exit 2, never 1: the contract reserves 1 for drift,
 #     so a typo'd flag must not read as a clean-but-drifting run. ---
 "$runner" --nope >/dev/null 2>&1; rc=$?
@@ -415,6 +439,6 @@ echo
 # prints "all tests passed" off a zero failure counter, so the count is
 # verified too. Pegged at the exact number of arms, not a round number
 # under it — slack here is arms that can be deleted in silence.
-[ "$checks" -eq 89 ] || { printf 'FAIL  %d assertion(s) ran, expected exactly 89\n' "$checks"; fails=$((fails + 1)); }
+[ "$checks" -eq 92 ] || { printf 'FAIL  %d assertion(s) ran, expected exactly 92\n' "$checks"; fails=$((fails + 1)); }
 if [ "$fails" -eq 0 ]; then echo "all loop-state-audit tests passed ($checks assertions)"; exit 0
 else echo "$fails loop-state-audit test(s) FAILED"; exit 1; fi

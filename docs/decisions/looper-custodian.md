@@ -1081,9 +1081,63 @@ violations: 0`. Meanwhile this spec's own extraction was shaped around
     were backfilled on 2026-12-16 with Nick's approval, after a
     timestamped copy of each run dir was taken.
 
-    #126's waves 3 and 4 were not backfilled. They ran, but the
-    orchestrator dispatched their builders itself, with no `the-looper`
-    dispatch, so no journal ever existed. The receipts show only three
-    executor agents writing journals, for waves 1, 2 and 5. Writing
-    journals for those two waves would invent records, so that run
-    keeps its `total_waves` drift.
+    #126's waves 3 and 4 ran, but the orchestrator dispatched their
+    builders itself, with no `the-looper` dispatch, so no journal ever
+    existed. The receipts show only three executor agents writing
+    journals, for waves 1, 2 and 5. On 2026-12-17, with Nick's approval,
+    each got a journal written as a backfill: a `_declared` line
+    carrying `executor: "orchestrator"`, `backfilled` and a
+    `backfill_reason` that cites the gate line, the builders' receipt
+    timestamps and the experiment report, then a `commit` line logged
+    `skipped`. No other step lines were written, because no record says
+    those steps ran. The audit treats a `_declared` line that carries
+    `backfilled` as a backfill, never as on time, and prints it.
+    `total_waves` now reconciles (5 and 5). The two gate lines also
+    named `the-looper` as the agent; they now say `orchestrator`, and a
+    note in the backup dir records the change. Its seven final crew
+    lines had no `wave` key at all; the command that wrote them shows
+    they followed the whole queue, so they now carry 5, the queue's last
+    wave, as the sibling runs' final passes do. The note records that no
+    line states the number itself. The run now audits clean, exit 0.
+
+36. **A wave the orchestrator runs itself gets a journal, and a
+    finished read-only run is reapable.** #126's gap came from the eval
+    fan-out rule: `the-looper` has no Agent tool, so the orchestrator
+    dispatches builders and reviewers, and a wave made only of that work
+    had no executor to journal it. Now the orchestrator writes the
+    journal for such a wave: `_declared` before any state write, then a
+    `commit` line. The audit is unchanged; it already reads any journal.
+
+    Phase A kept every finished zero-commit run forever as "merged tip,
+    no recorded commit", so the snapshot audit re-ran over the same four
+    clean runs every week. `custodian-reap.sh` now reaps a merged-tip
+    dir with no recorded commit when every queue entry is `shipped`,
+    `loop-state-audit.sh` exits 0 on it, and the run owes nothing more.
+    That exit already means every wave is read-only and journal-backed,
+    since a shipped entry with no sha drifts unless it is, so the reap
+    does not check the flag twice. A drifting or incomplete audit, one
+    wave not read-only, or an unfinished wave keeps the old reason. An
+    open PR and the ingest guard still come first. Archiving never hides
+    drift, because only a clean audit reaps, and it is the same move to
+    `.archive` as every other reap.
+
+    A clean audit alone was not enough. Review showed that a run with
+    every wave shipped can still owe the cleanup wave, the final crew, a
+    ruling on an open gating finding, answers to open questions, or a
+    wake from a usage pause, and the weekly reap would have archived a
+    run waiting on Nick. So the reap also requires `cleanup_batch` empty
+    or `cleanup_waves` at least 1, `open_questions` empty, `usage.paused`
+    not true, a crew line with `pass: "final"`, and `loop-counters.sh`
+    exiting 0 on `--next final`, which reuses its open-gating-finding
+    check rather than copying it. A run held by any of these keeps,
+    naming each hold: `kept (read-only run not finished: ...)`.
+    Archiving also took the audit's `BACKFILLED` notes out of view, so a
+    run passed on backfills reaps as `(audit clean, N backfilled)`. #116,
+    #120 and #121 reap that way. #126's crew lines carried no `pass`;
+    they were its final crew over the whole run diff, so `pass: "final"`
+    was backfilled with a note in the backup dir. It reaps once its gate
+    lines are indexed.
+
+    `--repo .` used to name the repo `.`, so every index cite missed and
+    each gated dir read as an ingest gap. The reap now resolves the root
+    to an absolute path first.

@@ -177,6 +177,9 @@ lsa-ro-torn-crew-counted|loop-state-audit.sh|loop-state-audit.test.sh|s%\$r \+ \
 lsa-ro-torn-silent|loop-state-audit.sh|loop-state-audit.test.sh|s%notes\+=\("NOT EVALUABLE  read-only wave%true || notes+=("NOT EVALUABLE  read-only wave%
 lsa-ro-date-type-unguarded|loop-state-audit.sh|loop-state-audit.test.sh|s%\(\.backfilled // ""\) \| type == "string" and test%(.backfilled // "") | test%
 lsa-ro-claimed-not-unique|loop-state-audit.sh|loop-state-audit.test.sh|s%\| \.wave\] \| unique'%| .wave]'%
+lsa-ro-backfilled-decl-on-time|loop-state-audit.sh|loop-state-audit.test.sh|s% and \(\$l \| has\("backfilled"\) \| not\)%%
+lsa-ro-backfilled-decl-ignored|loop-state-audit.sh|loop-state-audit.test.sh|s% \+ \[\$l \| select\(\. != null and has\("backfilled"\)\) \| \.reason = \.backfill_reason\]%%
+lsa-ro-backfill-reason-from-dispatch|loop-state-audit.sh|loop-state-audit.test.sh|s% \| \.reason = \.backfill_reason\]%]%
 lsa-ro-crew-drops-every-norun|loop-state-audit.sh|loop-state-audit.test.sh|s%\(\.ran == false and \(\(\.wave as \$w \| \$r \+ \$u \| index\(\$w\)\) != null\)\) \| not%(.ran == false) | not%
 lsa-ro-crew-zero-dropped|loop-state-audit.sh|loop-state-audit.test.sh|s%gates_last_crew=0\n%:\n%
 lc-shipped-not-counted|loop-counters.sh|loop-counters.test.sh|s/waves_shipped"\) \+ 1/waves_shipped") + 0/
@@ -263,8 +266,20 @@ lc-second-budget-ignored|loop-counters.sh|loop-counters.test.sh|s/\| grep -c \.\
 lc-zero-budget-accepted|loop-counters.sh|loop-counters.test.sh|s/\[ "\$val" -gt 0 \] \|\| refuse/true || refuse/
 lc-spec-ceiling-wording|skills/loop-de-looper/SKILL.md|loop-counters.test.sh|s/dispatched waves reached the ceiling/queue + corrective waves reached the ceiling/
 reap-ancestry-dead|custodian-reap.sh|custodian-reap.test.sh|s/grep -qxF -- "\$branch"; then/false; then/
-reap-ancestry-without-record|custodian-reap.sh|custodian-reap.test.sh|s/elif \[ -z "\$recorded" \]; then\n\s*tip_note="kept \(merged tip, no recorded commit\)"/elif [ -z "\$recorded" ]; then ancestry=1/
+reap-ancestry-without-record|custodian-reap.sh|custodian-reap.test.sh|s/\*\) tip_note="kept \(merged tip, no recorded commit\)";;/*) ancestry=1;;/
 reap-record-off-default-counts|custodian-reap.sh|custodian-reap.test.sh|s/elif on_default "\$recorded"; then/elif true; then/
+reap-ro-rule-off|custodian-reap.sh|custodian-reap.test.sh|s/0\) read_only_run=1; backfilled=\$ro;;/0) ;;/
+reap-ro-audit-skipped|custodian-reap.sh|custodian-reap.test.sh|s/audit=\$\(bash "\$AUDIT" --repo "\$REPO_ROOT" --dir "\$1" 2>\/dev\/null\)/audit=""/
+reap-ro-unfinished-accepted|custodian-reap.sh|custodian-reap.test.sh|s/all\(\.queue\[\]; \.status == "shipped"\)/true/
+reap-ro-cleanup-ignored|custodian-reap.sh|custodian-reap.test.sh|s/\(\.cleanup_batch \/\/ \[\]\) != \[\]/false/
+reap-ro-cleanup-wave-ignored|custodian-reap.sh|custodian-reap.test.sh|s/ and \(\.counters\.cleanup_waves \/\/ 0\) < 1//
+reap-ro-questions-ignored|custodian-reap.sh|custodian-reap.test.sh|s/\(\.open_questions \/\/ \[\]\) != \[\]/false/
+reap-ro-pause-ignored|custodian-reap.sh|custodian-reap.test.sh|s/\.usage\.paused == true/false/
+reap-ro-final-crew-ignored|custodian-reap.sh|custodian-reap.test.sh|s/select\(\.kind == "crew" and \.pass == "final"\)/true/
+reap-ro-gating-ignored|custodian-reap.sh|custodian-reap.test.sh|s/bash "\$COUNTERS" --state/true --state/
+reap-ro-held-reaped|custodian-reap.sh|custodian-reap.test.sh|s/return 2; fi/return 0; fi/
+reap-ro-backfill-unreported|custodian-reap.sh|custodian-reap.test.sh|s/\[ "\$backfilled" = 0 \] \|\| reason=/true || reason=/
+reap-relative-root-kept|custodian-reap.sh|custodian-reap.test.sh|s/abs_root=\$\(cd "\$REPO_ROOT" 2>\/dev\/null && pwd\) && REPO_ROOT=\$abs_root/:/
 reap-unreadable-run-state-ignored|custodian-reap.sh|custodian-reap.test.sh|s/("\$1\/run-state.json" 2>\/dev\/null) \|\| return 1/$1 || true/
 reap-unterminated-line-uncounted|custodian-reap.sh|custodian-reap.test.sh|s/\Q|| echo; }; }\E/|| true; }; }/
 history-unterminated-line-uncounted|custodian-history.sh|custodian-guardrails.test.sh|s/\Q|| echo; }; }\E/|| true; }; }/

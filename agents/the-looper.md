@@ -54,7 +54,7 @@ This is NOT permission to skip a step. Verify and review still run and still gat
 
 ## Step journal
 
-A dispatch can die mid-wave — session limit, crash, a context kill. Journal each step as it completes so the re-dispatch resumes instead of restarting: `local/loops/<branch>/wave-N.jsonl`, named for the wave, append-only, one file per wave, in the same branch-keyed dir the orchestrator's `run-state.json` and `gates.jsonl` already use. Line shapes are in `skills/loop-de-looper/references/state-schemas.md`.
+A dispatch can die mid-wave — session limit, crash, a context kill. Journal each step as it completes so the re-dispatch resumes instead of restarting: `local/loops/<branch>/wave-N.jsonl`, named for the wave, append-only, one file per wave, in the same branch-keyed dir the orchestrator's `run-state.json` and `gates.jsonl` already use. Line shapes are in `skills/loop-de-looper/references/state-schemas.md`. A wave the orchestrator runs itself, with no dispatch to you, gets its journal from the orchestrator instead.
 
 **Write as you go, never at the end.**
 

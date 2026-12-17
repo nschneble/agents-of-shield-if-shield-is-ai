@@ -85,7 +85,7 @@ Each line is a snag a past experiment run hit:
 - Write no memory. Lessons go in the hand-back for `looper-learn`.
 - Subagents return text, never a report file, which the harness refuses. Builders and judges end with a fixed `RESULT:` or `VERDICT:` line that the scorer reads.
 - Before a replayed crew pass, grep each reviewer's memory for the finding being replayed. A reviewer that already holds it cannot be tested on it.
-- `the-looper` builds the eval: corpus, plants and scorer. The orchestrator dispatches any reviewer or builder fan-out, at most 20 per message counting agents already running, because `the-looper` has no Agent tool.
+- `the-looper` builds the eval: corpus, plants and scorer. The orchestrator dispatches any reviewer or builder fan-out, at most 20 per message counting agents already running, because `the-looper` has no Agent tool. A wave the orchestrator runs entirely itself, with no `the-looper` dispatch, still gets a journal, which the orchestrator writes (`skills/loop-de-looper/references/state-schemas.md` `## wave-N.jsonl line shapes`). #126's waves 3 and 4 had none, and their run read as drift until it was backfilled.
 
 ## Record and report
 
