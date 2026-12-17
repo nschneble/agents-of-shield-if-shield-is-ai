@@ -274,10 +274,43 @@
 # +93 conditional on orchestrated-wave, recorded late: #115's clause in
 # wave-brief-standing.md to pass files as args. Conditional counts are not
 # gated, so the drift shipped unrecorded.
-orchestrator-run	27812	1898
+#
+# +50 always / +1998 conditional on custodian-run: apply runs each ticked
+# E-<n> as a loop-de-looper trial. SKILL.md says so in four lines; the
+# mechanics load only when an E-<n> is ticked (experiment-trials.md).
+#
+# +90 always on orchestrator-run: state-schemas.md defines the read_only
+# queue flag loop-state-audit.sh accepts for a zero-commit wave
+# (decision 35).
+#
+# +64 always on orchestrator-run / +51 conditional on custodian-run: the
+# read_only flag must also sit on the wave's _declared journal line, and a
+# hand-written _backfill line is the visible exception (decision 35).
+#
+# +12 always on orchestrator-run / +281 conditional on custodian-run:
+# review fixes. A backfill may land on any run, a trial re-checks the tree
+# before every launch, and a rule is read from the box, never derived.
+#
+# +188 always / +11 conditional on custodian-run: Phase E writes a
+# measurable rule: line on every actionable E-<n> box (SKILL.md), shaped in
+# report-issue.md, which the cron reads when it writes the issue.
+#
+# +56 always on orchestrator-run / +115 conditional on custodian-run: a
+# wave the orchestrator runs itself writes its own journal (decision 36).
+#
+# +28 always on orchestrated-wave: the-looper.md's Step journal names the
+# same exception, so its own spec no longer reads as sole writer.
+#
+# +317 always on custodian-run: Phase A names the finished read-only reap
+# reason, and phase-detail.md lists what a run still owes that keeps it.
+#
+# +203 always on orchestrator-run: state-schemas.md defines the drain of
+# open_questions into answered_questions, the audit arm that checks it, and
+# what exit 1 means for an invalid entry.
+orchestrator-run	28237	1898
 pre-flight	2452	2617
-orchestrated-wave	17752	10410
+orchestrated-wave	17780	10410
 crew-agent	13738	0
-custodian-run	22211	7678
+custodian-run	22766	10134
 defend-run	8086	0
 declutter-run	6661	0

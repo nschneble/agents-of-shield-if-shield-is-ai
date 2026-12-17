@@ -7,6 +7,9 @@ REPOS_ROOT="${REPOS_ROOT:-$HOME/Developer/Repos}"
 CUSTODIAN_HOME="${CUSTODIAN_HOME:-$REPOS_ROOT/agents-of-shield-if-shield-is-ai/local/custodian}"
 INDEX="$CUSTODIAN_HOME/history-index.jsonl"
 GH_BIN="${GH_BIN:-gh}"
+scripts_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+AUDIT="$scripts_dir/loop-state-audit.sh"
+COUNTERS="$scripts_dir/loop-counters.sh"
 DEFAULT=""
 remote=""
 APPLY=0
@@ -28,6 +31,8 @@ while [ $# -gt 0 ]; do
   esac
 done
 REPO_ROOT="${REPO_FLAG:-${REPO_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}}"
+# a relative root names the repo ".", and index cites key on that name
+abs_root=$(cd "$REPO_ROOT" 2>/dev/null && pwd) && REPO_ROOT=$abs_root
 
 git -C "$REPO_ROOT" rev-parse --git-dir >/dev/null 2>&1 \
   || { echo "not a git repo: $REPO_ROOT" >&2; exit 2; }
@@ -158,6 +163,25 @@ recorded_commits() { # dir -> commits its records say the run shipped
   return 0
 }
 
+# a shipped entry with no sha drifts unless read-only, so exit 0 implies it
+read_only_done() { # dir -> 0 and the backfill count when finished, else what holds it
+  local audit held
+  jq -e '(.queue | type == "array" and length > 0)
+    and all(.queue[]; .status == "shipped")' "$1/run-state.json" >/dev/null 2>&1 \
+    && audit=$(bash "$AUDIT" --repo "$REPO_ROOT" --dir "$1" 2>/dev/null) || return 1
+  held=$(jq -r '[(if (.cleanup_batch // []) != [] and (.counters.cleanup_waves // 0) < 1
+      then "cleanup batch not run" else empty end),
+    (if (.open_questions // []) != [] then "open questions unanswered" else empty end),
+    (if .usage.paused == true then "paused on the usage window" else empty end)]
+    | join(", ")' "$1/run-state.json" 2>/dev/null) || held="run-state.json unreadable"
+  jq -e 'select(.kind == "crew" and .pass == "final")' "$1/gates.jsonl" >/dev/null 2>&1 \
+    || held="${held:+$held, }no final crew logged"
+  bash "$COUNTERS" --state "$1/run-state.json" --next final >/dev/null 2>&1 \
+    || held="${held:+$held, }gating finding open or gate log unreadable"
+  if [ -n "$held" ]; then printf '%s\n' "$held"; return 2; fi
+  printf '%s\n' "$audit" | grep -c '^  BACKFILLED ' || true
+}
+
 on_default() { # commits, one per line -> 0 when every one is in the default
   local c
   while IFS= read -r c; do
@@ -209,12 +233,17 @@ for dir in ${branch_dirs[@]+"${branch_dirs[@]}"}; do
     if [ "$gh_ok" -eq 1 ]; then
       merged_raw=$(gh_list "$branch" merged) && merged_pr=$(gh_prs "$merged_raw" merged "$tip") || gh_ok=0
     fi
-    ancestry=0; tip_note=""
+    ancestry=0; tip_note=""; read_only_run=0
     if printf '%s\n' "$merged_branches" | grep -qxF -- "$branch"; then
       if ! recorded=$(recorded_commits "$dir"); then
         tip_note="kept (run-state.json unreadable)"
       elif [ -z "$recorded" ]; then
-        tip_note="kept (merged tip, no recorded commit)"
+        ro=$(read_only_done "$dir"); rc=$?
+        case $rc in
+          0) read_only_run=1; backfilled=$ro;;
+          2) tip_note="kept (read-only run not finished: $ro)";;
+          *) tip_note="kept (merged tip, no recorded commit)";;
+        esac
       elif on_default "$recorded"; then
         ancestry=1
       else
@@ -225,6 +254,9 @@ for dir in ${branch_dirs[@]+"${branch_dirs[@]}"}; do
       reason="kept (open PR #$open)"
     elif [ "$ancestry" -eq 1 ]; then
       verdict=reap; reason="merged (ancestry)"
+    elif [ "$read_only_run" -eq 1 ]; then
+      verdict=reap; reason="finished read-only run (audit clean)"
+      [ "$backfilled" = 0 ] || reason="finished read-only run (audit clean, $backfilled backfilled)"
     elif [ "$gh_ok" -eq 1 ] && [ -n "$merged_pr" ]; then
       verdict=reap; reason="merged (PR #$merged_pr)"
     elif [ "$gh_ok" -eq 1 ] && [ -z "$tip_note" ] && merged_containing "$merged_raw" "$tip" && [ -n "$contained_prs" ]; then

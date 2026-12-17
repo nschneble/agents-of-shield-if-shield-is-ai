@@ -49,7 +49,12 @@ echo
 jq -e . "$STATE" >/dev/null 2>&1 \
   || { echo "unparseable snapshot: $STATE" >&2; echo "NOTHING CHECKED"; exit 2; }
 
-# oracle 1: shipped = a done commit below the last _declared line
+# oracle 1: shipped = a done commit in the live segment, or a skipped one
+claimed=$(jq -c '[.queue[]? | select(.read_only == true) | .wave] | unique' "$STATE" 2>/dev/null || echo '[]')
+read_only='[]'
+ro_unsettled='[]'
+ro_late=()
+ro_backfilled=()
 shipped_waves=()
 declared_waves=()
 retry_dispatches=0
@@ -60,15 +65,39 @@ for j in "$DIR"/wave-*.jsonl; do
   journals=$((journals + 1))
   n=$(basename "$j" .jsonl); n="${n#wave-}"
   if grep -qv '^[[:space:]]*$' "$j" && ! jq -e . "$j" >/dev/null 2>&1; then
-    unevaluable+=("$n"); continue
+    unevaluable+=("$n")
+    # a torn claimed journal settles neither way: crew and sha arms skip it
+    jq -e --arg n "$n" 'index($n | tonumber) != null' <<<"$claimed" >/dev/null \
+      && ro_unsettled=$(jq -c --argjson n "$n" '. + [$n]' <<<"$ro_unsettled")
+    continue
   fi
   declared_waves+=("$n")
   retry_dispatches=$(( retry_dispatches + $(jq -s '[.[] | select(.step == "_declared" and .reason == "retry")] | length' "$j") ))
+  # read-only needs the live declaration, or a backfill that gets printed
+  ro=false
+  if jq -e --arg n "$n" 'index($n | tonumber) != null' <<<"$claimed" >/dev/null; then
+    ro_class=$(jq -rs '
+      (map(select(.step == "_declared")) | last) as $l
+      | if $l.read_only == true and ($l | has("backfilled") | not) then "on-time"
+      else (map(select(.step == "_backfill")) + [$l | select(. != null and has("backfilled")) | .reason = .backfill_reason]
+        | map(select(.read_only == true
+          and ((.backfilled // "") | type == "string" and test("^[0-9]{4}-[0-9]{2}-[0-9]{2}$"))
+          and ((.reason // "") | type == "string" and length > 0))) | last) as $b
+        | if $b == null then "late" else "backfilled \($b.backfilled): \($b.reason)" end
+      end' "$j")
+    case "$ro_class" in
+      on-time) ro=true;;
+      backfilled*) ro=true; ro_backfilled+=("wave $n, ${ro_class#backfilled }");;
+      *) ro_late+=("$n");;
+    esac
+    [ "$ro" = true ] && read_only=$(jq -c --argjson n "$n" '. + [$n]' <<<"$read_only")
+  fi
   # `last` over the declaration index, then any done commit below it
-  if jq -es '
+  if jq -es --argjson ro "$ro" '
       (map(.step == "_declared") | index(true)) as $_
       | (to_entries | map(select(.value.step == "_declared")) | last | .key // -1) as $d
-      | [.[($d + 1):][] | select(.step == "commit" and .status == "done")] | length > 0
+      | [.[($d + 1):][] | select(.step == "commit"
+          and (.status == "done" or ($ro and .status == "skipped")))] | length > 0
     ' "$j" >/dev/null 2>&1; then
     shipped_waves+=("$n")
   fi
@@ -78,8 +107,16 @@ done
 gates="$DIR/gates.jsonl"
 gates_last_crew=""
 if [ -s "$gates" ] && jq -e . "$gates" >/dev/null 2>&1; then
-  # numbers only: max() over mixed types could rank a string above real
-  gates_last_crew=$(jq -s '[.[] | select(.kind == "crew") | .wave | numbers] | max // empty' "$gates")
+  # a crew that did not run on a read-only wave reviewed no diff
+  gates_last_crew=$(jq -s --argjson r "$read_only" --argjson u "$ro_unsettled" '[.[] | select(.kind == "crew")
+    | select((.ran == false and ((.wave as $w | $r + $u | index($w)) != null)) | not)
+    # numbers only: max() over mixed types could rank a string above real
+    | .wave | numbers] | max // empty' "$gates")
+  # every crew line was one of those: the records say no crew ran, so 0
+  if [ -z "$gates_last_crew" ] && jq -se --argjson r "$read_only" '[.[] | select(.kind == "crew"
+      and .ran == false and ((.wave as $w | $r | index($w)) != null))] | length > 0' "$gates" >/dev/null 2>&1; then
+    gates_last_crew=0
+  fi
 fi
 
 # schema probe: a legacy snapshot must not read as drift on every arm
@@ -99,6 +136,25 @@ cmp_field() { # label, snapshot value, oracle value, oracle name
     drift=$((drift + 1))
   fi
 }
+
+# a claimed wave with no journal at all never declared anything
+for n in $(jq -r '.[]' <<<"$claimed"); do
+  [ -e "$DIR/wave-$n.jsonl" ] || ro_late+=("$n")
+done
+if [ "$claimed" != "[]" ]; then
+  cmp_field "read_only declared late" "${#ro_late[@]}" "0" "journals"
+  [ ${#ro_late[@]} -eq 0 ] \
+    || notes+=("LATE  read-only wave(s) ${ro_late[*]}: the queue claims read_only but no journal declaration or marked backfill backs it")
+fi
+if [ "$ro_unsettled" != "[]" ]; then
+  notes+=("NOT EVALUABLE  read-only wave(s) $(jq -r 'join(" ")' <<<"$ro_unsettled"): journal unparseable, so the crew and sha arms leave it out")
+fi
+if [ "$read_only" != "[]" ]; then
+  notes+=("READ-ONLY  wave(s) $(jq -r 'sort | join(" ")' <<<"$read_only"): a skipped commit ships them and they carry no sha")
+fi
+for b in ${ro_backfilled+"${ro_backfilled[@]}"}; do
+  notes+=("BACKFILLED read-only $b")
+done
 
 if [ ${#unevaluable[@]} -gt 0 ]; then
   notes+=("NOT EVALUABLE  wave(s) ${unevaluable[*]}: journal carries an unparseable line, so the wave cannot be typed — excluded from every count below")
@@ -160,8 +216,35 @@ else
 fi
 
 if [ "$legacy_queue" -eq 0 ]; then
-  missing_sha=$(jq -r '[.queue[]? | select(.status == "shipped" and (.commit == null or .commit == ""))] | length' "$STATE")
+  # a declared read-only entry must carry no sha, any other one must
+  missing_sha=$(jq -r --argjson r "$read_only" --argjson u "$ro_unsettled" '[.queue[]? | select(.status == "shipped")
+    | select((.wave as $w | $u | index($w)) == null)
+    | select((.wave as $w | $r | index($w) != null) != (.commit == null or .commit == ""))] | length' "$STATE")
   cmp_field "shipped entries have sha" "$missing_sha" "0" "snapshot"
+fi
+
+# an answered question keeps its answer, date and outcome checkable
+if [ "$(jq -r 'has("answered_questions")' "$STATE")" = "true" ]; then
+  bad_answers=$(jq -r '
+    [.goal_contract? | objects | .asks? | arrays | .[] | objects | .id | strings] as $ids
+    | def day: try (strptime("%Y-%m-%d") | mktime | strftime("%Y-%m-%d")) catch null;
+    if (.answered_questions | type) != "array" then "is not an array"
+    else .answered_questions | to_entries[] | "entry \(.key + 1)" as $n | .value
+      | if type != "object" then "\($n) is not an object"
+        elif (.question | type) != "string" or (.question | test("\\S") | not) then "\($n) has no question"
+        elif (.answer | type) != "string" or (.answer | test("\\S") | not) then "\($n) has no answer"
+        elif (.answered | type) != "string" or (.answered | test("^[0-9]{4}-[0-9]{2}-[0-9]{2}$") | not)
+          or (.answered | day) != .answered then "\($n) answered is not a real YYYY-MM-DD date"
+        elif (.outcome | IN("new-ask", "dropped", "resolved") | not) then "\($n) outcome is not new-ask|dropped|resolved"
+        elif .outcome == "new-ask" and (.ask as $a | any($ids[]; . == $a) | not)
+          then "\($n) is a new-ask whose ask is not a goal_contract id"
+        else empty end
+    end' "$STATE") || bad_answers="could not be read"
+  bad_count=$(printf '%s' "$bad_answers" | grep -c . || true)
+  cmp_field "answered questions valid" "$bad_count" "0" "schema"
+  while IFS= read -r why; do
+    if [ -n "$why" ]; then notes+=("INVALID  answered_questions $why"); fi
+  done <<< "$bad_answers"
 fi
 
 # PR arm is opt-in (only one leaving the machine): ask GitHub, don't guess

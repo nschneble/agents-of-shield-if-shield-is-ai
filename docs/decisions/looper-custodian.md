@@ -1008,3 +1008,164 @@ violations: 0`. Meanwhile this spec's own extraction was shaped around
     judge meaning only. `--repo` is passed once per configured repo,
     because a walk of every repo dir hits sandbox read-denies and could
     never reach `GONE`.
+
+34. **A ticked experiment runs as a trial, last in `apply`.** Phase D
+    used to hand an `E-<n>` off as a note, and the trials it named ran
+    as hand-typed `loop-de-looper` runs each week (#116, #120, #121,
+    #126). `apply` now runs them itself, after every other ticked box is
+    resolved: one `loop-de-looper` run per experiment, one at a time,
+    each on its own `custodian-trial/<issue>-E-<n>` branch. Per
+    experiment rather than one wave each in a shared run, so a STOP on
+    one experiment does not halt the rest. One at a time because the
+    loop runs in the apply session and keys its state to the branch
+    this checkout has checked out. An item whose `validate-by` is a
+    `history` lookup or a guardrail replay gets no trial: #94's
+    pre-flight caught five of seven E-items shaped that way.
+
+    The trials need a clean tree, and custodian neither commits nor
+    stashes to get one. An uncommitted `D-turncoat` edit would ride
+    into the trial branch, so it holds the trials until the human
+    commits it and re-runs `apply`.
+
+    The verdict comes from a decision rule written into the trial's
+    goal contract before launch. The orchestrator applies it to its own
+    rerun of the scorer. `the-council-of-wells` was considered as the
+    judge and is not used. Its own description excludes choices made
+    mid-task. It can return questions instead of a verdict, which parks
+    the step while a multi-hour apply may have nobody watching. It
+    starts up to nine subagents for each call, against the same 20-agent
+    cap the trials' own fan-outs use. And its verdict is a reviewed
+    opinion, where adopt or reject here has to follow from a measured
+    result (`looper-verify`'s executable-over-say-so rule). The council
+    fits the decision after the verdict, whether to merge a trial's PR,
+    which is the human's own code choice. The human can ask it about
+    that directly.
+
+    `undo` reverts what the snapshot covers and nothing a trial made.
+    Branches, PRs, experiment records and issue comments are records of
+    work. A trial's change is reversed by closing its PR.
+
+35. **A read-only wave is declared, never inferred.** Every experiment
+    run (#116, #120, #121, #126) read as DRIFT on four arms of
+    `loop-state-audit.sh`: the waves finished with their commit step
+    `skipped`, the snapshot called them shipped with no sha, and the
+    final crew logged `ran: false` on an empty diff. Phase A swept those
+    dirs every week and reported the same four drifts. Experiment trials
+    would add one more each.
+
+    A queue entry now may carry `read_only: true`, written at Step 1.
+    For a declared wave the audit counts a `skipped` commit as shipped,
+    requires the entry to carry no sha, and drops a `ran: false` crew
+    line on it from the crew oracle (0 when nothing else is left). The
+    audit does not infer this from a zero-commit journal. A wave that
+    was meant to commit and silently did not looks the same on disk,
+    and an inferred exemption would pass it. So an undeclared zero-commit
+    wave drifts exactly as before, only the boolean counts, and a
+    declared wave carrying a sha drifts. Experiment trials declare it
+    for every wave whose deliverable is a result.
+
+    A flag in `run-state.json` alone could be written after the fact,
+    so the journal has to back it. The wave's `_declared` line carries
+    `read_only: true` as well. That line is written before step one, so
+    it precedes the commit step by construction. A declaration appended
+    after the commit opens a new segment with no commit in it, and the
+    wave stops counting as shipped. The orchestrator never writes the
+    journal, so the flag travels in the brief and `the-looper` writes
+    it. A queue flag with no backing declaration is its own drift arm,
+    `read_only declared late`. A missing journal counts as late.
+
+    Runs that predate the flag are the one exception, and it stays
+    visible. A `_backfill` line appended by hand, with a `backfilled`
+    date and a non-empty `reason`, is accepted, and the audit prints it
+    on its own `BACKFILLED` line every run. The four experiment runs
+    were backfilled on 2026-12-16 with Nick's approval, after a
+    timestamped copy of each run dir was taken.
+
+    #126's waves 3 and 4 ran, but the orchestrator dispatched their
+    builders itself, with no `the-looper` dispatch, so no journal ever
+    existed. The receipts show only three executor agents writing
+    journals, for waves 1, 2 and 5. On 2026-12-17, with Nick's approval,
+    each got a journal written as a backfill: a `_declared` line
+    carrying `executor: "orchestrator"`, `backfilled` and a
+    `backfill_reason` that cites the gate line, the builders' receipt
+    timestamps and the experiment report, then a `commit` line logged
+    `skipped`. No other step lines were written, because no record says
+    those steps ran. The audit treats a `_declared` line that carries
+    `backfilled` as a backfill, never as on time, and prints it.
+    `total_waves` now reconciles (5 and 5). The two gate lines also
+    named `the-looper` as the agent; they now say `orchestrator`, and a
+    note in the backup dir records the change. Its seven final crew
+    lines had no `wave` key at all; the command that wrote them shows
+    they followed the whole queue, so they now carry 5, the queue's last
+    wave, as the sibling runs' final passes do. The note records that no
+    line states the number itself. The run now audits clean, exit 0.
+
+36. **A wave the orchestrator runs itself gets a journal, and a
+    finished read-only run is reapable.** #126's gap came from the eval
+    fan-out rule: `the-looper` has no Agent tool, so the orchestrator
+    dispatches builders and reviewers, and a wave made only of that work
+    had no executor to journal it. Now the orchestrator writes the
+    journal for such a wave: `_declared` before any state write, then a
+    `commit` line. The audit is unchanged; it already reads any journal.
+
+    Phase A kept every finished zero-commit run forever as "merged tip,
+    no recorded commit", so the snapshot audit re-ran over the same four
+    clean runs every week. `custodian-reap.sh` now reaps a merged-tip
+    dir with no recorded commit when every queue entry is `shipped`,
+    `loop-state-audit.sh` exits 0 on it, and the run owes nothing more.
+    That exit already means every wave is read-only and journal-backed,
+    since a shipped entry with no sha drifts unless it is, so the reap
+    does not check the flag twice. A drifting or incomplete audit, one
+    wave not read-only, or an unfinished wave keeps the old reason. An
+    open PR and the ingest guard still come first. Archiving never hides
+    drift, because only a clean audit reaps, and it is the same move to
+    `.archive` as every other reap.
+
+    A clean audit alone was not enough. Review showed that a run with
+    every wave shipped can still owe the cleanup wave, the final crew, a
+    ruling on an open gating finding, answers to open questions, or a
+    wake from a usage pause, and the weekly reap would have archived a
+    run waiting on Nick. So the reap also requires `cleanup_batch` empty
+    or `cleanup_waves` at least 1, `open_questions` empty, `usage.paused`
+    not true, a crew line with `pass: "final"`, and `loop-counters.sh`
+    exiting 0 on `--next final`, which reuses its open-gating-finding
+    check rather than copying it. A run held by any of these keeps,
+    naming each hold: `kept (read-only run not finished: ...)`.
+    Archiving also took the audit's `BACKFILLED` notes out of view, so a
+    run passed on backfills reaps as `(audit clean, N backfilled)`. #116,
+    #120 and #121 reap that way. #126's crew lines carried no `pass`;
+    they were its final crew over the whole run diff, so `pass: "final"`
+    was backfilled with a note in the backup dir. It reaps once its gate
+    lines are indexed.
+
+    `--repo .` used to name the repo `.`, so every index cite missed and
+    each gated dir read as an ingest gap. The reap now resolves the root
+    to an absolute path first.
+
+37. **An answered open question moves to `answered_questions`.**
+    `state-schemas.md` said `open_questions` "drains only by the user
+    answering", but nothing ever removed an entry, and a bare string
+    has nowhere to keep the answer. Once the reap held any run with an
+    open question, a finished run with one was kept forever. Now the
+    orchestrator moves an answered entry to `answered_questions` as
+    `{question, answer, answered, outcome}`. The outcome is `new-ask`,
+    with `ask` naming the `A<N>` it was appended as under the existing
+    goal-contract rule, `dropped`, or `resolved` when no new work
+    followed. The reap still reads only `open_questions`.
+
+    `loop-state-audit.sh` checks the moved entries, because it already
+    validates the snapshot against itself (the sha arm) and the reap
+    calls it, so a malformed answer also blocks the archive.
+    `loop-finding-audit.sh` was the other candidate, but it stops
+    before any arm when a run has no `gates.jsonl`, as #94 does. The
+    arm runs only when the key exists, so older snapshots keep their
+    arm count. Each entry needs a question, a non-blank answer, a date
+    that survives a round trip through `strptime` (so `2026-02-30`
+    fails), an outcome from the three, and, for `new-ask`, an `ask`
+    the contract declares.
+
+    #94's three questions (E-5, E-4, E-7) were moved on 2026-12-17 with
+    Nick's approval, after a timestamped backup of the run dir. The
+    #94 apply comment left them as observations for a future run, and
+    no later record resolves any of them, so each reads `resolved`
+    with that gap stated in its answer rather than an invented one.

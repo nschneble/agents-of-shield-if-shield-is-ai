@@ -159,6 +159,37 @@ wq-asks-container-noun-collapsed|wave-queue-dag-audit.sh|wave-queue-dag-audit.te
 wq-has-closes-null-uncounted|wave-queue-dag-audit.sh|wave-queue-dag-audit.test.sh|s%\Qselect(.closes != null)] | length\E%select(has("closes"))] | length%
 unanimity-census-warns-always|loop-unanimity-audit.sh|loop-unanimity-audit.test.sh|s/census_unreadable=\$\(grep[^)]*\)/census_unreadable=1/
 lsa-total-ignores-retries|loop-state-audit.sh|loop-state-audit.test.sh|s/ \+ retry_dispatches \)\)"/ ))"/
+lsa-ro-skipped-never-ships|loop-state-audit.sh|loop-state-audit.test.sh|s% or \(\$ro and \.status == "skipped"\)%%
+lsa-ro-any-skipped-ships|loop-state-audit.sh|loop-state-audit.test.sh|s%\(\$ro and \.status == "skipped"\)%(.status == "skipped")%
+lsa-ro-string-declares|loop-state-audit.sh|loop-state-audit.test.sh|s%select\(\.read_only == true\) \| \.wave%select(.read_only) | .wave%
+lsa-ro-sha-ignores-declaration|loop-state-audit.sh|loop-state-audit.test.sh|s%select\(\(\.wave as \$w \| \$r \| index\(\$w\) != null\) != \(%select(false != (%
+lsa-ro-sha-allowed-on-declared|loop-state-audit.sh|loop-state-audit.test.sh|s%select\(\(\.wave as \$w \| \$r \| index\(\$w\) != null\) != \(%select(((.wave as \$w | \$r | index(\$w) != null) | not) and (%
+lsa-ro-late-accepted|loop-state-audit.sh|loop-state-audit.test.sh|s%if \$b == null then "late"%if \$b == null then "on-time"%
+lsa-ro-late-arm-dropped|loop-state-audit.sh|loop-state-audit.test.sh|s%cmp_field "read_only declared late"%: "read_only declared late"%
+lsa-ro-missing-journal-ok|loop-state-audit.sh|loop-state-audit.test.sh|s%\[ -e "\$DIR/wave-\$n\.jsonl" \] \|\| ro_late\+=\("\$n"\)%true%
+lsa-ro-backfill-reason-unchecked|loop-state-audit.sh|loop-state-audit.test.sh|s%\n          and \(\(\.reason // ""\) \| type == "string" and length > 0\)%%
+lsa-ro-backfill-date-unchecked|loop-state-audit.sh|loop-state-audit.test.sh|s%and test\("\^\[0-9\][^"]*"\)%and true%
+lsa-ro-backfill-silent|loop-state-audit.sh|loop-state-audit.test.sh|s%notes\+=\("BACKFILLED read-only \$b"\)%:%
+lsa-ro-backfill-not-accepted|loop-state-audit.sh|loop-state-audit.test.sh|s%backfilled\*\) ro=true;%backfilled*) ro=false;%
+lsa-ro-torn-not-tracked|loop-state-audit.sh|loop-state-audit.test.sh|s%&& ro_unsettled=\$\(jq -c%&& true || ro_unsettled=\$(jq -c%
+lsa-ro-torn-sha-counted|loop-state-audit.sh|loop-state-audit.test.sh|s%\n    \| select\(\(\.wave as \$w \| \$u \| index\(\$w\)\) == null\)%%
+lsa-ro-torn-crew-counted|loop-state-audit.sh|loop-state-audit.test.sh|s%\$r \+ \$u \| index%\$r | index%
+lsa-ro-torn-silent|loop-state-audit.sh|loop-state-audit.test.sh|s%notes\+=\("NOT EVALUABLE  read-only wave%true || notes+=("NOT EVALUABLE  read-only wave%
+lsa-ro-date-type-unguarded|loop-state-audit.sh|loop-state-audit.test.sh|s%\(\.backfilled // ""\) \| type == "string" and test%(.backfilled // "") | test%
+lsa-ro-claimed-not-unique|loop-state-audit.sh|loop-state-audit.test.sh|s%\| \.wave\] \| unique'%| .wave]'%
+lsa-ro-backfilled-decl-on-time|loop-state-audit.sh|loop-state-audit.test.sh|s% and \(\$l \| has\("backfilled"\) \| not\)%%
+lsa-ro-backfilled-decl-ignored|loop-state-audit.sh|loop-state-audit.test.sh|s% \+ \[\$l \| select\(\. != null and has\("backfilled"\)\) \| \.reason = \.backfill_reason\]%%
+lsa-ro-backfill-reason-from-dispatch|loop-state-audit.sh|loop-state-audit.test.sh|s% \| \.reason = \.backfill_reason\]%]%
+lsa-ro-crew-drops-every-norun|loop-state-audit.sh|loop-state-audit.test.sh|s%\(\.ran == false and \(\(\.wave as \$w \| \$r \+ \$u \| index\(\$w\)\) != null\)\) \| not%(.ran == false) | not%
+lsa-ro-crew-zero-dropped|loop-state-audit.sh|loop-state-audit.test.sh|s%gates_last_crew=0\n%:\n%
+lsa-answered-arm-off|loop-state-audit.sh|loop-state-audit.test.sh|s/has\("answered_questions"\)/has("zz")/
+lsa-answered-uncounted|loop-state-audit.sh|loop-state-audit.test.sh|s/cmp_field "answered questions valid" "\$bad_count"/cmp_field "answered questions valid" "0"/
+lsa-answered-not-array-ok|loop-state-audit.sh|loop-state-audit.test.sh|s/if \(\.answered_questions \| type\) != "array" then "is not an array"/if false then ""/
+lsa-answered-question-unchecked|loop-state-audit.sh|loop-state-audit.test.sh|s/\(\.question \| type\) != "string" or/false and/
+lsa-answered-answer-unchecked|loop-state-audit.sh|loop-state-audit.test.sh|s/\(\.answer \| type\) != "string" or/false and/
+lsa-answered-date-shape-only|loop-state-audit.sh|loop-state-audit.test.sh|s/\n\s*or \(\.answered \| day\) != \.answered//
+lsa-answered-outcome-open|loop-state-audit.sh|loop-state-audit.test.sh|s/IN\("new-ask", "dropped", "resolved"\)/true/
+lsa-answered-ask-unchecked|loop-state-audit.sh|loop-state-audit.test.sh|s/elif \.outcome == "new-ask" and/elif false and/
 lc-shipped-not-counted|loop-counters.sh|loop-counters.test.sh|s/waves_shipped"\) \+ 1/waves_shipped") + 0/
 lc-since-crew-not-counted|loop-counters.sh|loop-counters.test.sh|s/waves_since_crew"\) \+ 1/waves_since_crew") + 0/
 lc-files-not-summed|loop-counters.sh|loop-counters.test.sh|s/n\("cumulative_files_changed"\) \+ \$o\.files_changed/n("cumulative_files_changed")/
@@ -243,8 +274,20 @@ lc-second-budget-ignored|loop-counters.sh|loop-counters.test.sh|s/\| grep -c \.\
 lc-zero-budget-accepted|loop-counters.sh|loop-counters.test.sh|s/\[ "\$val" -gt 0 \] \|\| refuse/true || refuse/
 lc-spec-ceiling-wording|skills/loop-de-looper/SKILL.md|loop-counters.test.sh|s/dispatched waves reached the ceiling/queue + corrective waves reached the ceiling/
 reap-ancestry-dead|custodian-reap.sh|custodian-reap.test.sh|s/grep -qxF -- "\$branch"; then/false; then/
-reap-ancestry-without-record|custodian-reap.sh|custodian-reap.test.sh|s/elif \[ -z "\$recorded" \]; then\n\s*tip_note="kept \(merged tip, no recorded commit\)"/elif [ -z "\$recorded" ]; then ancestry=1/
+reap-ancestry-without-record|custodian-reap.sh|custodian-reap.test.sh|s/\*\) tip_note="kept \(merged tip, no recorded commit\)";;/*) ancestry=1;;/
 reap-record-off-default-counts|custodian-reap.sh|custodian-reap.test.sh|s/elif on_default "\$recorded"; then/elif true; then/
+reap-ro-rule-off|custodian-reap.sh|custodian-reap.test.sh|s/0\) read_only_run=1; backfilled=\$ro;;/0) ;;/
+reap-ro-audit-skipped|custodian-reap.sh|custodian-reap.test.sh|s/audit=\$\(bash "\$AUDIT" --repo "\$REPO_ROOT" --dir "\$1" 2>\/dev\/null\)/audit=""/
+reap-ro-unfinished-accepted|custodian-reap.sh|custodian-reap.test.sh|s/all\(\.queue\[\]; \.status == "shipped"\)/true/
+reap-ro-cleanup-ignored|custodian-reap.sh|custodian-reap.test.sh|s/\(\.cleanup_batch \/\/ \[\]\) != \[\]/false/
+reap-ro-cleanup-wave-ignored|custodian-reap.sh|custodian-reap.test.sh|s/ and \(\.counters\.cleanup_waves \/\/ 0\) < 1//
+reap-ro-questions-ignored|custodian-reap.sh|custodian-reap.test.sh|s/\(\.open_questions \/\/ \[\]\) != \[\]/false/
+reap-ro-pause-ignored|custodian-reap.sh|custodian-reap.test.sh|s/\.usage\.paused == true/false/
+reap-ro-final-crew-ignored|custodian-reap.sh|custodian-reap.test.sh|s/select\(\.kind == "crew" and \.pass == "final"\)/true/
+reap-ro-gating-ignored|custodian-reap.sh|custodian-reap.test.sh|s/bash "\$COUNTERS" --state/true --state/
+reap-ro-held-reaped|custodian-reap.sh|custodian-reap.test.sh|s/return 2; fi/return 0; fi/
+reap-ro-backfill-unreported|custodian-reap.sh|custodian-reap.test.sh|s/\[ "\$backfilled" = 0 \] \|\| reason=/true || reason=/
+reap-relative-root-kept|custodian-reap.sh|custodian-reap.test.sh|s/abs_root=\$\(cd "\$REPO_ROOT" 2>\/dev\/null && pwd\) && REPO_ROOT=\$abs_root/:/
 reap-unreadable-run-state-ignored|custodian-reap.sh|custodian-reap.test.sh|s/("\$1\/run-state.json" 2>\/dev\/null) \|\| return 1/$1 || true/
 reap-unterminated-line-uncounted|custodian-reap.sh|custodian-reap.test.sh|s/\Q|| echo; }; }\E/|| true; }; }/
 history-unterminated-line-uncounted|custodian-history.sh|custodian-guardrails.test.sh|s/\Q|| echo; }; }\E/|| true; }; }/
