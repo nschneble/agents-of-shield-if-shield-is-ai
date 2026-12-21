@@ -49,4 +49,4 @@ The reason is arithmetic. A suite audit against a source-text oracle finds anoth
 
 ## Memory
 
-Save to `/Users/nickschneble/.claude/agent-memory/the-chemist/`. The format, the type taxonomy, the `MEMORY.md` index and the don't-save list are injected by the harness; this line exists only to name the directory.
+Save to `~/.claude/agent-memory/the-chemist/`. The format, the type taxonomy, the `MEMORY.md` index and the don't-save list are injected by the harness; this line exists only to name the directory.
