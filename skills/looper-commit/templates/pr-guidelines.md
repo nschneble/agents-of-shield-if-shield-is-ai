@@ -5,10 +5,11 @@ orients the reviewer. It does not re-narrate changes. Lean is best.
 
 ## Writing
 
-- Lead with WHY in 1–2 sentences. No preamble
+- Lead with WHY in one sentence of at most 72 chars, on its own line. No
+  preamble. The squash commit keeps that line as its body
 - Bullets over paragraphs. One line per substantive change
 - Never restate the diff line-by-line. Annotations answer what/why/gotchas
-- Link the ticket (Jira, GitHub issue, etc) at the top
+- Link the ticket (Jira, GitHub issue, etc) right after the summary line
 - Test plan is checkboxes, not prose
 - No empty sections
 - `## Additional notes` is off by default. Add it only for a fact the reviewer
@@ -21,7 +22,8 @@ orients the reviewer. It does not re-narrate changes. Lean is best.
 
 ## Budgets
 
-- Summary: ≤ 2 sentences
+- Title: at most 50 chars, not counting GitHub's ` (#N)` suffix
+- Summary: 1 sentence, at most 72 chars
 - Changed: 1 line per change, substantive changes only
 - Optional structured recap
   - 2–4 key files

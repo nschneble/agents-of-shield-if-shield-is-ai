@@ -310,9 +310,12 @@
 #
 # +68 always on custodian-run: phase-detail.md says the orchestrator records
 # every refreshed citation in one stdin batch, refused whole on a missing file.
+#
+# +40 always on orchestrated-wave: looper-commit caps the subject at 50 chars
+# and body lines at 72, each a whole sentence.
 orchestrator-run	28237	1898
 pre-flight	2452	2617
-orchestrated-wave	17780	10410
+orchestrated-wave	17820	10410
 crew-agent	13738	0
 custodian-run	22834	10134
 defend-run	8086	0

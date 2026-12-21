@@ -9,9 +9,9 @@ the fenced block + keep the surrounding Step 3 rules.
 ## Step 3: Create draft PR (only if no existing)
 
 ```markdown
-[Bugfix|Feature|Chore]: Short title (< 70 chars)
+[Bugfix|Feature|Chore]: Short title (at most 50 chars)
 
-Why this change, in 1–2 sentences.
+Why this change, in one sentence of at most 72 chars.
 
 **Changed:**
 
