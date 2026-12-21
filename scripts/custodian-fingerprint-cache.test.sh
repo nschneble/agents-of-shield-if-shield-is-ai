@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # custodian-fingerprint-cache.test.sh — both-directions test for the sha256
 # pre-filter: each of new/unchanged/changed/gone must be reported correctly,
-# and record must refuse to fingerprint a citation that doesn't resolve.
+# and record must refuse to fingerprint a citation that doesn't resolve,
+# one pair or a stdin batch.
 set -uo pipefail
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -77,6 +78,29 @@ check "never-cached file reported NEW" $?
 
 grep -q 'new=1 unchanged=1 changed=1 gone=1' "$err"
 check "summary counts match all four states" $?
+
+# --- record from stdin: all-or-nothing, then the batch reads UNCHANGED ---
+batch="$temp_dir/batch.tsv"
+{
+  printf 'memory-a.md\t%s\n' "$mover"
+  printf 'memory-a.md\t%s\n' "$fresh"
+} > "$batch"
+
+before=$(shasum -a 256 "$CACHE")
+{ cat "$batch"; printf 'memory-a.md\t%s\n' "$ghost"; } \
+  | "$runner" record >/dev/null 2>&1
+batch_refuse_rc=$?
+[ "$batch_refuse_rc" -ne 0 ]
+check "record from stdin refuses a batch holding a missing file (exit $batch_refuse_rc)" $?
+[ "$(shasum -a 256 "$CACHE")" = "$before" ]
+check "refused batch left the cache untouched" $?
+
+"$runner" record < "$batch"
+check "record from stdin exits clean" $?
+
+"$runner" diff < "$batch" > "$out" 2> "$err"
+grep -q 'new=0 unchanged=2 changed=0 gone=0' "$err"
+check "batch-recorded pairs (one CHANGED, one NEW) now read UNCHANGED" $?
 
 # --- a bare `init` is idempotent and never clobbers existing entries ---
 "$runner" init
