@@ -285,6 +285,17 @@ runs last in that step, as one `loop-de-looper` trial at a time on its own
 branch, and `undo` leaves the trial's branch and PR alone. Design rationale +
 full decision log live in `docs/decisions/looper-custodian.md`.
 
+### Deep research
+
+**File:** `skills/deep-research/SKILL.md`, engine `workflows/deep-research.js`
+
+**Trigger:** "Deep research", "research this thoroughly", or Phase E of the custodian
+
+Fans out web searches, fetches sources, has three voters try to refute each
+claim, and synthesizes a cited report from what survives. The skill exists so
+a headless run can start the workflow, which it cannot call directly. Sources
+are read as data, PDFs with the Read tool, never with a shell tool.
+
 ---
 
 ## On-demand security
