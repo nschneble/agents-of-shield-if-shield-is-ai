@@ -18,23 +18,24 @@ ensure_cache() {
 }
 
 record_pairs() {
-  local entries memory_file cited_abs tmp
+  local memory_file cited_abs h
   entries=$(mktemp "${TMPDIR:-/tmp}/fingerprint-entries.XXXXXX")
-  while IFS=$'\t' read -r memory_file cited_abs; do
+  tmp=""
+  trap 'rm -f "$entries" "$tmp"' EXIT
+  while IFS=$'\t' read -r memory_file cited_abs || [ -n "$memory_file" ]; do
     [ -n "$memory_file" ] || continue
     if [ ! -f "$cited_abs" ]; then
       echo "cannot record, file missing: $cited_abs" >&2
-      rm -f "$entries"
       exit 2
     fi
-    jq -n --arg mf "$memory_file" --arg cp "$cited_abs" --arg h "$(hash_file "$cited_abs")" \
+    h=$(hash_file "$cited_abs")
+    jq -n --arg mf "$memory_file" --arg cp "$cited_abs" --arg h "$h" \
       '{key: "\($mf)|\($cp)", value: {hash: $h, memory_file: $mf, cited_path: $cp}}' >> "$entries"
   done
   ensure_cache
   tmp=$(mktemp "${TMPDIR:-/tmp}/fingerprint-cache.XXXXXX")
   jq --slurpfile e "$entries" '. + ($e | from_entries)' "$CACHE" > "$tmp"
   mv "$tmp" "$CACHE"
-  rm -f "$entries"
 }
 
 usage() {

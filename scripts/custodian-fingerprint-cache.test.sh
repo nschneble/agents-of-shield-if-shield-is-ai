@@ -102,6 +102,47 @@ check "record from stdin exits clean" $?
 grep -q 'new=0 unchanged=2 changed=0 gone=0' "$err"
 check "batch-recorded pairs (one CHANGED, one NEW) now read UNCHANGED" $?
 
+# --- an unterminated last line is still read, so its missing file refuses ---
+before=$(shasum -a 256 "$CACHE")
+{ printf 'memory-b.md\t%s\n' "$stable"; printf 'memory-b.md\t%s' "$ghost"; } \
+  > "$temp_dir/unterminated.tsv"
+"$runner" record < "$temp_dir/unterminated.tsv" >/dev/null 2>&1
+unterminated_rc=$?
+[ "$unterminated_rc" -ne 0 ]
+check "missing file on an unterminated last line refuses (exit $unterminated_rc)" $?
+[ "$(shasum -a 256 "$CACHE")" = "$before" ]
+check "refused unterminated batch left the cache untouched" $?
+
+# --- a file that exists but cannot be hashed fails, never stores "" ---
+locked="$temp_dir/locked.md"
+echo "unreadable" > "$locked"
+chmod 000 "$locked"
+if [ -r "$locked" ]; then
+  echo "skip  unreadable-file checks: running as a user who can read mode 000"
+else
+  before=$(shasum -a 256 "$CACHE")
+  "$runner" record memory-c.md "$locked" >/dev/null 2>&1
+  locked_rc=$?
+  [ "$locked_rc" -ne 0 ]
+  check "record fails on an unreadable file (exit $locked_rc)" $?
+  printf 'memory-c.md\t%s\n' "$locked" > "$temp_dir/locked.tsv"
+  "$runner" record < "$temp_dir/locked.tsv" >/dev/null 2>&1
+  locked_batch_rc=$?
+  [ "$locked_batch_rc" -ne 0 ]
+  check "record from stdin fails on an unreadable file (exit $locked_batch_rc)" $?
+  [ "$(shasum -a 256 "$CACHE")" = "$before" ]
+  check "failed unreadable records left the cache untouched" $?
+fi
+chmod 600 "$locked"
+
+# --- no temp file survives a refused or failed record ---
+leak_dir="$temp_dir/leak"
+mkdir -p "$leak_dir"
+TMPDIR="$leak_dir" "$runner" record < "$temp_dir/unterminated.tsv" >/dev/null 2>&1
+TMPDIR="$leak_dir" "$runner" record < "$batch" >/dev/null 2>&1
+[ -z "$(ls -A "$leak_dir")" ]
+check "record leaves no temp files behind" $?
+
 # --- a bare `init` is idempotent and never clobbers existing entries ---
 "$runner" init
 "$runner" init
