@@ -307,10 +307,13 @@
 # +203 always on orchestrator-run: state-schemas.md defines the drain of
 # open_questions into answered_questions, the audit arm that checks it, and
 # what exit 1 means for an invalid entry.
+#
+# +68 always on custodian-run: phase-detail.md says the orchestrator records
+# every refreshed citation in one stdin batch, refused whole on a missing file.
 orchestrator-run	28237	1898
 pre-flight	2452	2617
 orchestrated-wave	17780	10410
 crew-agent	13738	0
-custodian-run	22766	10134
+custodian-run	22834	10134
 defend-run	8086	0
 declutter-run	6661	0
