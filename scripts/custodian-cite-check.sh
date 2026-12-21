@@ -230,7 +230,7 @@ extract() { # memory file -> line, kind, token, verbatim, named repos
       }
     }
     function placeholder(t) {
-      return t ~ /(^|[\/.-])[A-Za-z]([\/.-]|$)/ || t ~ /(^|[\/_.-])(foo|bar|baz|qux|some)([\/_.-]|$)/
+      return (t !~ /^(\/|~\/)/ && t ~ /(^|[\/.-])[A-Za-z]([\/.-]|$)/) || t ~ /(^|[\/_.-])(foo|bar|baz|qux|some)([\/_.-]|$)/
     }
     function addpath(t, r,   k) { for (k = 1; k <= np; k++) if (praw[k] == r) return; paths[++np] = t; praw[np] = r }
     function addsym(t,   k) { for (k = 1; k <= ns; k++) if (syms[k] == t) return; syms[++ns] = t }
