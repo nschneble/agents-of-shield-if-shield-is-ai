@@ -17,11 +17,36 @@ ensure_cache() {
   [ -f "$CACHE" ] || echo '{}' > "$CACHE"
 }
 
+record_pairs() {
+  local memory_file cited_abs h
+  entries=$(mktemp "${TMPDIR:-/tmp}/fingerprint-entries.XXXXXX")
+  tmp=""
+  trap 'rm -f "$entries" "$tmp"' EXIT
+  while IFS=$'\t' read -r memory_file cited_abs || [ -n "$memory_file" ]; do
+    [ -n "$memory_file" ] || continue
+    if [ ! -f "$cited_abs" ]; then
+      echo "cannot record, file missing: $cited_abs" >&2
+      exit 2
+    fi
+    h=$(hash_file "$cited_abs")
+    jq -n --arg mf "$memory_file" --arg cp "$cited_abs" --arg h "$h" \
+      '{key: "\($mf)|\($cp)", value: {hash: $h, memory_file: $mf, cited_path: $cp}}' >> "$entries"
+  done
+  ensure_cache
+  tmp=$(mktemp "${TMPDIR:-/tmp}/fingerprint-cache.XXXXXX")
+  jq --slurpfile e "$entries" '. + ($e | from_entries)' "$CACHE" > "$tmp"
+  mv "$tmp" "$CACHE"
+}
+
 usage() {
   cat >&2 <<EOF
 usage: $0 init
        $0 record <memory_file> <cited_abs_path>
+       $0 record < pairs.tsv        # same TSV as diff, one write for all
        $0 diff   < pairs.tsv        # memory_file<TAB>cited_abs_path per line
+
+record from stdin is all-or-nothing: one missing file refuses the batch
+and leaves the cache untouched.
 
 diff prints one line per pair to stdout:
   NEW|UNCHANGED|CHANGED|GONE<TAB>memory_file<TAB>cited_abs_path
@@ -42,17 +67,11 @@ case "$cmd" in
     ensure_cache
     ;;
   record)
-    [ $# -eq 2 ] || { echo "record needs <memory_file> <cited_abs_path>" >&2; exit 2; }
-    memory_file=$1
-    cited_abs=$2
-    [ -f "$cited_abs" ] || { echo "cannot record, file missing: $cited_abs" >&2; exit 2; }
-    ensure_cache
-    h=$(hash_file "$cited_abs")
-    key="${memory_file}|${cited_abs}"
-    tmp=$(mktemp "${TMPDIR:-/tmp}/fingerprint-cache.XXXXXX")
-    jq --arg k "$key" --arg h "$h" --arg mf "$memory_file" --arg cp "$cited_abs" \
-      '.[$k] = {hash: $h, memory_file: $mf, cited_path: $cp}' "$CACHE" > "$tmp"
-    mv "$tmp" "$CACHE"
+    case $# in
+      0) record_pairs ;;
+      2) printf '%s\t%s\n' "$1" "$2" | record_pairs ;;
+      *) echo "record needs <memory_file> <cited_abs_path>, or pairs on stdin" >&2; exit 2 ;;
+    esac
     ;;
   diff)
     ensure_cache
