@@ -133,7 +133,30 @@ out=$("$harness" --list 2>&1); rc=$?
   && ! printf '%s\n' "$out" | grep -q 'killed'
 check "--list prints the real table and runs nothing (got $rc)" $?
 
-EXPECTED_CHECKS=10
+# --- --shard splits the table round-robin, every mutant in exactly one ---
+{ printf 'm1|subject.sh|subject.test.sh|%s\n' 's/\Qbad:*|*:bad\E/bad:*/'
+  printf 'm2|subject.sh|subject.test.sh|%s\n' 's/\Qbad:*|*:bad\E/*:bad/'
+  printf 'm3|subject.sh|subject.test.sh|%s\n' 's/\Qbad:*|*:bad\E/nope:*/'; } > "$table"
+out=$("$harness" --root "$root" --table "$table" --shard 1/2 2>&1); rc=$?
+[ "$rc" -eq 0 ] && printf '%s\n' "$out" | grep -q '  killed          m1' \
+  && printf '%s\n' "$out" | grep -q '  killed          m3' \
+  && ! printf '%s\n' "$out" | grep -q 'm2' \
+  && printf '%s\n' "$out" | grep -q '^killed 2 '
+check "--shard 1/2 runs the 1st and 3rd mutants only (got $rc)" $?
+out=$("$harness" --root "$root" --table "$table" --shard 2/2 2>&1); rc=$?
+[ "$rc" -eq 0 ] && printf '%s\n' "$out" | grep -q '^killed 1 ' \
+  && printf '%s\n' "$out" | grep -q '  killed          m2'
+check "--shard 2/2 runs the 2nd mutant only (got $rc)" $?
+
+bad_shards=""
+for s in 0/2 3/2 1/0 x/2 2; do
+  "$harness" --root "$root" --table "$table" --shard "$s" >/dev/null 2>&1
+  [ $? -eq 2 ] || bad_shards="$bad_shards $s"
+done
+[ -z "$bad_shards" ]
+check "an out-of-range or malformed --shard exits 2 (accepted:${bad_shards:- none})" $?
+
+EXPECTED_CHECKS=13
 ran=$(grep -c . "$results"); fails=$(grep -c '^FAIL$' "$results")
 echo
 [ "$ran" -eq "$EXPECTED_CHECKS" ] \

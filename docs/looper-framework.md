@@ -121,8 +121,9 @@ skill declares must appear in `docs/looper-skills.md`, so a skill can't grow a
 subcommand while the doc that enumerates the family keeps the old shape — two
 verbs had already drifted that way when the check landed.
 
-The `.github/workflows/validate.yml` CI job runs it on every push and PR, so a
-broken spec can't land; run it locally before committing spec edits.
+The `.github/workflows/validate.yml` CI job runs it on every PR and every
+push to main, so a broken spec can't land; run it locally before committing
+spec edits.
 
 `scripts/skill-body-ceiling.sh` guards a different property: not whether a
 skill is small, but whether it is the size somebody last agreed to. The skill
