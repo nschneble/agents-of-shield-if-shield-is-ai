@@ -149,6 +149,12 @@ the last 72 rows, so sweeps scored 158 of 230 and still exited 0. Suites
 now run with stdin from `/dev/null`, and a sweep that scores fewer mutants
 than it declares exits 2 `SHORT SWEEP`.
 
+A full sweep reruns a suite per mutant and took about an hour, so CI splits
+it across 8 jobs with `--shard I/N`. Shards take every Nth row, so no shard
+holds all of one slow suite's mutants. The suite pins that two shards split
+a table with nothing skipped or run twice, and that a malformed or
+out-of-range shard exits 2.
+
 ## custodian-phase-order
 
 Both-directions test for the phase-order log check.
