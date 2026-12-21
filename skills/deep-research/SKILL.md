@@ -13,7 +13,7 @@ If the request is underspecified (e.g. "what car should I buy" with no budget/us
 
 ```
 Workflow({
-  scriptPath: "/Users/nickschneble/.claude/workflows/deep-research.js",
+  name: "deep-research",
   args: "<refined research question>",
 })
 ```
