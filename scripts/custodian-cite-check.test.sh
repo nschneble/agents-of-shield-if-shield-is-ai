@@ -15,6 +15,8 @@ temp_dir=$(mktemp -d "${TMPDIR:-/tmp}/looper-suite.XXXXXX") \
   || die_temp "mktemp -d exited 0 with no path (TMPDIR=${TMPDIR:-unset})"
 [ -d "$temp_dir" ] || die_temp "mktemp -d gave a non-directory: $temp_dir"
 trap 'chmod -R u+rwx "$temp_dir" 2>/dev/null; rm -rf "$temp_dir"' EXIT
+# macOS TMPDIR ends in /, which doubles the slash in every fixture path
+temp_dir=$(cd "$temp_dir" && pwd -P) || die_temp "cannot resolve $temp_dir"
 
 fails=0; checks=0
 check() { # desc, condition-already-evaluated ($?)
