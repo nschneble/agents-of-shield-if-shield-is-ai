@@ -75,7 +75,7 @@ past the crash, and never ran against `carn` to begin with.
 wave-queue-dag-audit — 16 snapshot(s)
   DEPENDENCY-EDGE ORDERING IS CHECKABLE ONLY WHERE PERSISTED, see each report
 
-  /Users/nickschneble/Developer/Repos/agents-of-shield-if-shield-is-ai/local/loops/investigate-custodian-89-research-findings/run-state.json
+  ~/Developer/Repos/agents-of-shield-if-shield-is-ai/local/loops/investigate-custodian-89-research-findings/run-state.json
     ok     every entry has a wave number      0
     ok     no wave number used twice          0
     ok     waves are 1..N with no gaps        0
@@ -84,19 +84,19 @@ wave-queue-dag-audit — 16 snapshot(s)
     n/a    dependency edges ordered           NOT EVALUABLE — no entry carries depends_on/dependsOn/depends/blocked_by; scope prints `depends on:` as prose only
     n/a    execution realizes wave order      not requested — pass --git REPO
 
-  /Users/nickschneble/Developer/Repos/carn/local/loops/fix/3-pin-ssh-channel-close-kill/run-state.json
+  ~/Developer/Repos/carn/local/loops/fix/3-pin-ssh-channel-close-kill/run-state.json
     SKIP   wave numbering (3 arms)            no queue[] array in this snapshot
     SKIP   ask assignment (2 arms)            no queue entry carries `closes` — asks are not mapped to waves here
     n/a    dependency edges ordered           NOT EVALUABLE — no entry carries depends_on/dependsOn/depends/blocked_by; scope prints `depends on:` as prose only
     n/a    execution realizes wave order      not requested — pass --git REPO
 
-  /Users/nickschneble/Developer/Repos/carn/local/loops/phase-1d/run-state.json
+  ~/Developer/Repos/carn/local/loops/phase-1d/run-state.json
     SKIP   wave numbering (3 arms)            1 entry(s), none carrying a numeric `wave` — pre-queue-shape snapshot
     SKIP   ask assignment (2 arms)            no queue entry carries `closes` — asks are not mapped to waves here
     n/a    dependency edges ordered           NOT EVALUABLE — no entry carries depends_on/dependsOn/depends/blocked_by; scope prints `depends on:` as prose only
     n/a    execution realizes wave order      not requested — pass --git REPO
 
-  /Users/nickschneble/Developer/Repos/carn/local/loops/phase/1a/run-state.json
+  ~/Developer/Repos/carn/local/loops/phase/1a/run-state.json
     ok     every entry has a wave number      0
     ok     no wave number used twice          0
     ok     waves are 1..N with no gaps        0
@@ -104,7 +104,7 @@ wave-queue-dag-audit — 16 snapshot(s)
     ok     dependency edges ordered           0
     n/a    execution realizes wave order      not requested — pass --git REPO
 
-  /Users/nickschneble/Developer/Repos/carn/local/loops/phase/1b/run-state.json
+  ~/Developer/Repos/carn/local/loops/phase/1b/run-state.json
     ok     every entry has a wave number      0
     ok     no wave number used twice          0
     ok     waves are 1..N with no gaps        0
@@ -113,7 +113,7 @@ wave-queue-dag-audit — 16 snapshot(s)
     n/a    dependency edges ordered           NOT EVALUABLE — no entry carries depends_on/dependsOn/depends/blocked_by; scope prints `depends on:` as prose only
     n/a    execution realizes wave order      not requested — pass --git REPO
 
-  /Users/nickschneble/Developer/Repos/carn/local/loops/phase/1c/run-state.json
+  ~/Developer/Repos/carn/local/loops/phase/1c/run-state.json
     ok     every entry has a wave number      0
     ok     no wave number used twice          0
     ok     waves are 1..N with no gaps        0
@@ -122,7 +122,7 @@ wave-queue-dag-audit — 16 snapshot(s)
     SKIP   dependency edges ordered           2 entry(s) carry a non-array edge value — a shape this arm cannot read
     n/a    execution realizes wave order      not requested — pass --git REPO
 
-  /Users/nickschneble/Developer/Repos/carn/local/loops/phase/1d/run-state.json
+  ~/Developer/Repos/carn/local/loops/phase/1d/run-state.json
     ok     every entry has a wave number      0
     ok     no wave number used twice          0
     VIOLATION waves are 1..N with no gaps     got 1 · want 0
@@ -131,7 +131,7 @@ wave-queue-dag-audit — 16 snapshot(s)
     n/a    dependency edges ordered           NOT EVALUABLE — no entry carries depends_on/dependsOn/depends/blocked_by; scope prints `depends on:` as prose only
     n/a    execution realizes wave order      not requested — pass --git REPO
 
-  /Users/nickschneble/Developer/Repos/carn/local/loops/phase/1e/run-state.json
+  ~/Developer/Repos/carn/local/loops/phase/1e/run-state.json
     VIOLATION every entry has a wave number   got 1 · want 0
     ok     no wave number used twice          0
     ok     waves are 1..N with no gaps        0
@@ -140,25 +140,25 @@ wave-queue-dag-audit — 16 snapshot(s)
     n/a    dependency edges ordered           NOT EVALUABLE — no entry carries depends_on/dependsOn/depends/blocked_by; scope prints `depends on:` as prose only
     n/a    execution realizes wave order      not requested — pass --git REPO
 
-  /Users/nickschneble/Developer/Repos/carn/local/loops/phase/1f-leftovers/run-state.json
+  ~/Developer/Repos/carn/local/loops/phase/1f-leftovers/run-state.json
     SKIP   wave numbering (3 arms)            queue[] is empty — a snapshot keeping its wave records elsewhere
     SKIP   ask assignment (2 arms)            no queue entry carries `closes` — asks are not mapped to waves here
     n/a    dependency edges ordered           NOT EVALUABLE — no entry carries depends_on/dependsOn/depends/blocked_by; scope prints `depends on:` as prose only
     n/a    execution realizes wave order      not requested — pass --git REPO
 
-  /Users/nickschneble/Developer/Repos/carn/local/loops/phase/1f/run-state.json
+  ~/Developer/Repos/carn/local/loops/phase/1f/run-state.json
     SKIP   wave numbering (3 arms)            queue[] is empty — a snapshot keeping its wave records elsewhere
     SKIP   ask assignment (2 arms)            no queue entry carries `closes` — asks are not mapped to waves here
     n/a    dependency edges ordered           NOT EVALUABLE — no entry carries depends_on/dependsOn/depends/blocked_by; scope prints `depends on:` as prose only
     n/a    execution realizes wave order      not requested — pass --git REPO
 
-  /Users/nickschneble/Developer/Repos/linklater/local/loops/main-v160-review/run-state.json
+  ~/Developer/Repos/linklater/local/loops/main-v160-review/run-state.json
     SKIP   wave numbering (3 arms)            17 entry(s), none carrying a numeric `wave` — pre-queue-shape snapshot
     SKIP   ask assignment (2 arms)            snapshot declares no goal-contract asks
     n/a    dependency edges ordered           NOT EVALUABLE — no entry carries depends_on/dependsOn/depends/blocked_by; scope prints `depends on:` as prose only
     n/a    execution realizes wave order      not requested — pass --git REPO
 
-  /Users/nickschneble/Developer/Repos/linklater/local/loops/main/run-state.json
+  ~/Developer/Repos/linklater/local/loops/main/run-state.json
     ok     every entry has a wave number      0
     ok     no wave number used twice          0
     ok     waves are 1..N with no gaps        0
@@ -167,7 +167,7 @@ wave-queue-dag-audit — 16 snapshot(s)
     n/a    dependency edges ordered           NOT EVALUABLE — no entry carries depends_on/dependsOn/depends/blocked_by; scope prints `depends on:` as prose only
     n/a    execution realizes wave order      not requested — pass --git REPO
 
-  /Users/nickschneble/Developer/Repos/rss-reader/local/loops/theme-palette-logo/run-state.json
+  ~/Developer/Repos/rss-reader/local/loops/theme-palette-logo/run-state.json
     ok     every entry has a wave number      0
     ok     no wave number used twice          0
     ok     waves are 1..N with no gaps        0
@@ -175,19 +175,19 @@ wave-queue-dag-audit — 16 snapshot(s)
     n/a    dependency edges ordered           NOT EVALUABLE — no entry carries depends_on/dependsOn/depends/blocked_by; scope prints `depends on:` as prose only
     n/a    execution realizes wave order      not requested — pass --git REPO
 
-  /Users/nickschneble/Developer/Repos/tuffgal/local/loops/feat/50-diff-history/run-state.json
+  ~/Developer/Repos/tuffgal/local/loops/feat/50-diff-history/run-state.json
     SKIP   wave numbering (3 arms)            queue[] is empty — a snapshot keeping its wave records elsewhere
     SKIP   ask assignment (2 arms)            no queue entry carries `closes` — asks are not mapped to waves here
     n/a    dependency edges ordered           NOT EVALUABLE — no entry carries depends_on/dependsOn/depends/blocked_by; scope prints `depends on:` as prose only
     n/a    execution realizes wave order      not requested — pass --git REPO
 
-  /Users/nickschneble/Developer/Repos/tuffgal/local/loops/feat/50-ssim-variant/run-state.json
+  ~/Developer/Repos/tuffgal/local/loops/feat/50-ssim-variant/run-state.json
     SKIP   wave numbering (3 arms)            queue[] is empty — a snapshot keeping its wave records elsewhere
     SKIP   ask assignment (2 arms)            no queue entry carries `closes` — asks are not mapped to waves here
     n/a    dependency edges ordered           NOT EVALUABLE — no entry carries depends_on/dependsOn/depends/blocked_by; scope prints `depends on:` as prose only
     n/a    execution realizes wave order      not requested — pass --git REPO
 
-  /Users/nickschneble/Developer/Repos/tuffgal/local/loops/test/50-pixelthreshold-status-flip/run-state.json
+  ~/Developer/Repos/tuffgal/local/loops/test/50-pixelthreshold-status-flip/run-state.json
     SKIP   wave numbering (3 arms)            queue[] is empty — a snapshot keeping its wave records elsewhere
     SKIP   ask assignment (2 arms)            no queue entry carries `closes` — asks are not mapped to waves here
     n/a    dependency edges ordered           NOT EVALUABLE — no entry carries depends_on/dependsOn/depends/blocked_by; scope prints `depends on:` as prose only
@@ -208,17 +208,17 @@ The proxy arm needs a repo, so it runs one repo at a time
 six pass:
 
 ```
-  /Users/nickschneble/Developer/Repos/carn/local/loops/phase/1a/run-state.json
+  ~/Developer/Repos/carn/local/loops/phase/1a/run-state.json
     ok     execution realizes wave order      0
-  /Users/nickschneble/Developer/Repos/carn/local/loops/phase/1b/run-state.json
+  ~/Developer/Repos/carn/local/loops/phase/1b/run-state.json
     ok     execution realizes wave order      0
-  /Users/nickschneble/Developer/Repos/carn/local/loops/phase/1c/run-state.json
+  ~/Developer/Repos/carn/local/loops/phase/1c/run-state.json
     ok     execution realizes wave order      0
-  /Users/nickschneble/Developer/Repos/carn/local/loops/phase/1d/run-state.json
+  ~/Developer/Repos/carn/local/loops/phase/1d/run-state.json
     ok     execution realizes wave order      0
-  /Users/nickschneble/Developer/Repos/carn/local/loops/phase/1e/run-state.json
+  ~/Developer/Repos/carn/local/loops/phase/1e/run-state.json
     ok     execution realizes wave order      0
-  /Users/nickschneble/Developer/Repos/rss-reader/local/loops/theme-palette-logo/run-state.json
+  ~/Developer/Repos/rss-reader/local/loops/theme-palette-logo/run-state.json
     ok     execution realizes wave order      0
 ```
 

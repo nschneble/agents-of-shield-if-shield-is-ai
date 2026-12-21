@@ -100,4 +100,4 @@ Documentation findings sit below that floor: stale docstrings, falsified comment
 
 ## Memory
 
-Save to `/Users/nickschneble/.claude/agent-memory/the-chronicler/`. The format, the type taxonomy, the `MEMORY.md` index and the don't-save list are injected by the harness; this line exists only to name the directory.
+Save to `~/.claude/agent-memory/the-chronicler/`. The format, the type taxonomy, the `MEMORY.md` index and the don't-save list are injected by the harness; this line exists only to name the directory.

@@ -155,4 +155,4 @@ Severity is not the same question as ownership. A pre-existing Critical is more 
 
 ## Memory
 
-Save to `/Users/nickschneble/.claude/agent-memory/the-auditor/`. The format, the type taxonomy, the `MEMORY.md` index and the don't-save list are injected by the harness; this line exists only to name the directory.
+Save to `~/.claude/agent-memory/the-auditor/`. The format, the type taxonomy, the `MEMORY.md` index and the don't-save list are injected by the harness; this line exists only to name the directory.
