@@ -153,12 +153,12 @@ makes a null legible, and it turned out to matter more than the posture did.
 
 ### The four cases
 
-| #   | wave                                     | shadow read | original verdict                    | shadow verdict         | net new |
-| --- | ---------------------------------------- | ----------- | ----------------------------------- | ---------------------- | ------- |
-| 1   | `issue-74-real-entry-point-verify` w1    | `2a9f898`   | LGTM, 0 gating 0 batched            | `promote`, 0 findings  | 0 †     |
+| #   | wave                                  | shadow read | original verdict                    | shadow verdict         | net new |
+| --- | ------------------------------------- | ----------- | ----------------------------------- | ---------------------- | ------- |
+| 1   | `issue-74-real-entry-point-verify` w1 | `2a9f898`   | LGTM, 0 gating 0 batched            | `promote`, 0 findings  | 0 †     |
 | 2   | `tuffgal-run-2026.09.03.d` w1         | `0b6e514`   | LGTM, 1 batched comment-length note | `batch`, 3 findings    | 2 †     |
-| 3   | `tuffgal-run-2026.08.28.a` w1 | `608af99`   | LGTM, 2 batched convention nits     | `promote`, 0 findings  | -2 †    |
-| 4   | `issue-72-verify-brief-claims` w1        | `adb9ef3`   | CLEAN, 1 cosmetic styling nit       | `batch`, 1 real defect | 1 †     |
+| 3   | `tuffgal-run-2026.08.28.a` w1         | `608af99`   | LGTM, 2 batched convention nits     | `promote`, 0 findings  | -2 †    |
+| 4   | `issue-72-verify-brief-claims` w1     | `adb9ef3`   | CLEAN, 1 cosmetic styling nit       | `batch`, 1 real defect | 1 †     |
 
 † Every commit in the "shadow read" column is a squash-merge, and the wave in
 the first column was reviewed against the first commit inside it. The net-new

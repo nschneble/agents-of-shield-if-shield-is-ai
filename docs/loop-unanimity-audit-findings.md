@@ -123,9 +123,9 @@ logged for that wave:
 | ---------------------------------------------------------------------- | ------------ | ------------- |
 | `agents-of-shield-if-shield-is-ai/issue-72-verify-brief-claims` w1     | 4 / 4        | NOT EVALUABLE |
 | `agents-of-shield-if-shield-is-ai/issue-74-real-entry-point-verify` w1 | 3 / 7        | NOT EVALUABLE |
-| `linklater-run-2026.07.23.a` w4                     | 7 / 7        | NOT EVALUABLE |
-| `tuffgal-run-2026.09.03.d` w1                           | 6 / 7        | NOT EVALUABLE |
-| `tuffgal-run-2026.08.28.a` w1                   | 4 / 7        | NOT EVALUABLE |
+| `linklater-run-2026.07.23.a` w4                                        | 7 / 7        | NOT EVALUABLE |
+| `tuffgal-run-2026.09.03.d` w1                                          | 6 / 7        | NOT EVALUABLE |
+| `tuffgal-run-2026.08.28.a` w1                                          | 4 / 7        | NOT EVALUABLE |
 
 Two of them are unanimities of a minority. On
 `issue-74-real-entry-point-verify` wave 1, seven crew lines were logged and

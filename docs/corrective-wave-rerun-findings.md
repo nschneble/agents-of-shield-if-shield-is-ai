@@ -56,19 +56,19 @@ corrective (`wave-2c.jsonl`, `wave-5-corrective.jsonl`, `wave-1c1.jsonl`).
 | #   | Repo / run                        | Corrective          | Evidence tier      | Commit     | Diffstat     | Trigger                                              |
 | --- | --------------------------------- | ------------------- | ------------------ | ---------- | ------------ | ---------------------------------------------------- |
 | 1   | agents-of-shield / investigate-89 | `corrective-1`      | journal + receipts | `e859fc5`  | 4f +263−82   | 2 crew gating findings                               |
-| 2   | carn-run-2026.08.25.a                   | `2c`                | journal + receipts | `b92775c`  | 2f +6−13     | crew gating (missing shadowDatabaseUrl) + a dispute  |
-| 3   | carn-run-2026.08.26.a                   | `4c`                | journal + receipts | `56e2a69`  | 2f +54−6     | crew pass against the prior wave's code              |
-| 4   | carn-run-2026.08.26.a                   | `9c`                | journal + receipts | `d815b36`  | 4f +54−5     | crew finding                                         |
-| 5   | carn-run-2026.08.27.a                   | `1c1`               | journal (no rcpts) | `4bb633e`  | 1f +6−2      | crew finding, later refuted by the corrective itself |
-| 6   | carn-run-2026.09.01.a                   | `5-corrective`      | journal            | `8f4eb1a`  | 8f +356−58   | 3 refuting crew agents, 4 gating bugs                |
-| 7   | carn-run-2026.09.01.a                   | `15-corrective`     | journal            | `1a10ac2`  | 2f +136−38   | final crew pass, confirmed by the-auditor            |
-| 8   | carn-run-2026.09.14.a                   | `2` (corrective-G1) | journal            | `fac9b7f`  | 3f +72−20    | crew gating G1                                       |
-| 9   | carn-run-2026.09.01.a                   | `16-corrective`     | gates line only    | `dbfebca`  | 1f +3−1      | undocumented exit code ranked as success             |
-| 10  | linklater-run-2026.08.09.a      | `1c`                | gates lines        | `adcd4ab9` | 7f +290−34   | gate notes on PR #120                                |
-| 11  | linklater-run-2026.08.09.a      | `1d`                | gates lines        | `57152188` | 4f +104−20   | gate notes on PR #120                                |
-| 12  | linklater-run-2026.08.09.a      | `9c`                | gates lines        | `abf3daa1` | 20f +742−402 | 4 blockers on PR #122                                |
-| 13  | linklater-run-2026.08.09.a      | `9d`                | gates lines        | `978cb36d` | 9f +199−38   | 2 Majors on PR #122                                  |
-| 14  | rss-reader-run-2026.06.27.a   | `3` corrective      | gates line         | `2d6b987`  | 4f +8−3      | the-auditor WARNING (contrast)                       |
+| 2   | carn-run-2026.08.25.a             | `2c`                | journal + receipts | `b92775c`  | 2f +6−13     | crew gating (missing shadowDatabaseUrl) + a dispute  |
+| 3   | carn-run-2026.08.26.a             | `4c`                | journal + receipts | `56e2a69`  | 2f +54−6     | crew pass against the prior wave's code              |
+| 4   | carn-run-2026.08.26.a             | `9c`                | journal + receipts | `d815b36`  | 4f +54−5     | crew finding                                         |
+| 5   | carn-run-2026.08.27.a             | `1c1`               | journal (no rcpts) | `4bb633e`  | 1f +6−2      | crew finding, later refuted by the corrective itself |
+| 6   | carn-run-2026.09.01.a             | `5-corrective`      | journal            | `8f4eb1a`  | 8f +356−58   | 3 refuting crew agents, 4 gating bugs                |
+| 7   | carn-run-2026.09.01.a             | `15-corrective`     | journal            | `1a10ac2`  | 2f +136−38   | final crew pass, confirmed by the-auditor            |
+| 8   | carn-run-2026.09.14.a             | `2` (corrective-G1) | journal            | `fac9b7f`  | 3f +72−20    | crew gating G1                                       |
+| 9   | carn-run-2026.09.01.a             | `16-corrective`     | gates line only    | `dbfebca`  | 1f +3−1      | undocumented exit code ranked as success             |
+| 10  | linklater-run-2026.08.09.a        | `1c`                | gates lines        | `adcd4ab9` | 7f +290−34   | gate notes on PR #120                                |
+| 11  | linklater-run-2026.08.09.a        | `1d`                | gates lines        | `57152188` | 4f +104−20   | gate notes on PR #120                                |
+| 12  | linklater-run-2026.08.09.a        | `9c`                | gates lines        | `abf3daa1` | 20f +742−402 | 4 blockers on PR #122                                |
+| 13  | linklater-run-2026.08.09.a        | `9d`                | gates lines        | `978cb36d` | 9f +199−38   | 2 Majors on PR #122                                  |
+| 14  | rss-reader-run-2026.06.27.a       | `3` corrective      | gates line         | `2d6b987`  | 4f +8−3      | the-auditor WARNING (contrast)                       |
 
 Rows 1–8 are the **step-reconstructable** sample: N = 8, short of the 10–15 asked for.
 
