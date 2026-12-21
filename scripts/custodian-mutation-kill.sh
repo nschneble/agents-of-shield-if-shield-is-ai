@@ -9,6 +9,7 @@ repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 ONLY=""
 LIST=0
 TABLE=""
+SHARD="1/1"
 
 needs_value() { [ "$2" -ge 2 ] || { echo "$1 needs a value" >&2; exit 2; }; }
 while [ $# -gt 0 ]; do
@@ -17,15 +18,27 @@ while [ $# -gt 0 ]; do
     # --root/--table let the suite target fixtures instead of live rules
     --root)   needs_value --root "$#";   repo_root="$2"; shift 2;;
     --table)  needs_value --table "$#";  TABLE="$2"; shift 2;;
+    --shard)  needs_value --shard "$#";  SHARD="$2"; shift 2;;
     --list)   LIST=1; shift;;
     -h|--help)
-      echo "usage: $0 [--target NAME] [--root PATH] [--table PATH] [--list]" >&2
+      echo "usage: $0 [--target NAME] [--shard I/N] [--root PATH] [--table PATH] [--list]" >&2
       echo "  plants declared mutants and requires each paired suite to go red" >&2
+      echo "  --shard I/N runs every Nth mutant starting at the Ith" >&2
       exit 0;;
     --*) echo "unknown flag: $1" >&2; exit 2;;
     *)   echo "unexpected arg: $1" >&2; exit 2;;
   esac
 done
+
+case "$SHARD" in
+  [1-9]*/[1-9]*) SHARD_I=${SHARD%/*}; SHARD_N=${SHARD#*/} ;;
+  *) SHARD_I=""; SHARD_N="" ;;
+esac
+case "$SHARD_I$SHARD_N" in
+  ''|*[!0-9]*) echo "--shard must be I/N with 1 <= I <= N: $SHARD" >&2; exit 2 ;;
+esac
+[ "$SHARD_I" -le "$SHARD_N" ] \
+  || { echo "--shard must be I/N with 1 <= I <= N: $SHARD" >&2; exit 2; }
 
 # Each mutant is: label | target | paired suite | perl expr. A target with
 # no slash is taken as `scripts/<name>`; one with a slash is repo-relative,
@@ -470,8 +483,16 @@ ran-false-disp-null-counts|loop-finding-audit.sh|loop-finding-audit.test.sh|s/\Q
 TABLE
 }
 
+# round-robin, so one shard never holds a whole slow suite's mutants
+chosen() {
+  mutants | awk -F'|' -v only="$ONLY" -v i="$SHARD_I" -v n="$SHARD_N" '
+    $1 == "" { next }
+    only != "" && $1 != only { next }
+    { k++; if ((k - 1) % n == i - 1) print }'
+}
+
 if [ "$LIST" -eq 1 ]; then
-  mutants | while IFS='|' read -r label script suite _; do
+  chosen | while IFS='|' read -r label script suite _; do
     printf '%-28s %s -> %s\n' "$label" "$script" "$suite"
   done
   exit 0
@@ -523,7 +544,7 @@ while IFS='|' read -r _ _ suite _; do
     exit 2
   fi
 done <<EOF
-$(mutants)
+$(chosen)
 EOF
 echo
 
@@ -532,7 +553,6 @@ noop=0
 killed=0
 while IFS='|' read -r label script suite expr; do
   [ -n "$label" ] || continue
-  if [ -n "$ONLY" ] && [ "$label" != "$ONLY" ]; then continue; fi
 
   work="$temp_root/work"
   rm -rf "$work"; /bin/cp -a "$pristine" "$work"
@@ -556,11 +576,11 @@ while IFS='|' read -r label script suite expr; do
     killed=$((killed + 1))
   fi
 done <<EOF
-$(mutants)
+$(chosen)
 EOF
 
 echo
-declared=$(mutants | awk -F'|' -v only="$ONLY" '$1 != "" && (only == "" || $1 == only)' | grep -c . || true)
+declared=$(chosen | grep -c . || true)
 scored=$((killed + survived + noop))
 if [ "$scored" -ne "$declared" ]; then
   echo "SHORT SWEEP      scored $scored of $declared declared mutant(s); the rest never ran."
