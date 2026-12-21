@@ -134,7 +134,7 @@ run
 [ "$rc" -eq 1 ] && saw 'VIOLATION dependency edges ordered'
 check_that "a self-edge violates strict ordering (got $rc)" $?
 
-# the shape carn/phase/1a persists: several entries, multi-edge, one empty
+# the shape carn-run-2026.08.25.a persists: several entries, multi-edge, one empty
 snap '{"queue":[{"wave":1,"depends_on":[]},{"wave":2,"depends_on":[1]},
  {"wave":3,"depends_on":[1]},{"wave":4,"depends_on":[1,2]},
  {"wave":5,"depends_on":[2,3,4]}]}'

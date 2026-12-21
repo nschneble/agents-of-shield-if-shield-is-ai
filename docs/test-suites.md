@@ -816,7 +816,7 @@ and the whole suite exists because two pairs of those are easy to confuse.
   and drain the code of signal. It prints `n/a` and stays out of both tallies,
   and an arm asserts that a fully conforming snapshot exits 0 with no
   INCOMPLETE.
-- THE EDGE ARM REALLY EVALUATES, AND REAL DATA REACHES IT. `carn/phase/1a`
+- THE EDGE ARM REALLY EVALUATES, AND REAL DATA REACHES IT. `carn-run-2026.08.25.a`
   persists `depends_on` as arrays on all five entries; the arm checks strict
   source-before-target and rejects a self-edge. Six arms — earlier-wave edge,
   later-wave edge, self-edge, the five-entry multi-edge graph that snapshot
@@ -826,7 +826,7 @@ and the whole suite exists because two pairs of those are easy to confuse.
   forever. The last two exist because the arm reads every edge and four field
   spellings, and a version reading only the first edge, or only two spellings,
   passed everything the suite asserted before them.
-- A FIELD IN THE WRONG TYPE DECLINES, IT DOES NOT CRASH. `carn/phase/1c`
+- A FIELD IN THE WRONG TYPE DECLINES, IT DOES NOT CRASH. `carn-run-2026.08.27.a`
   persists the same key as prose (`"none"`, `"wave 1"`), which iterated as an
   array exits 5 — outside the script's own 0/1/2 contract — and in a batch run
   silently drops every snapshot after it. Two arms: the prose value declines,

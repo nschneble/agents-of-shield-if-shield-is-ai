@@ -96,8 +96,8 @@ held-out cases.
 
 ### Case 1 — the semaphore slot window (CONTAMINATED)
 
-carn `phase/1b` wave-4c, reviewed 2026-08-25 at commit `56e2a69`, "Phase 1b: free the git semaphore
-slot when spawn throws". The wave's own verify ran 29/29 tests and mutation-proved the new one. The
+`carn-run-2026.08.26.a` wave-4c, reviewed 2026-08-25 at commit `56e2a69`, a fix that releases the git
+semaphore slot when a spawn throws. The wave's own verify ran 29/29 tests and mutation-proved the new one. The
 review then concluded, verbatim:
 
 > warning: guard covers spawn() only; setTimeout/addEventListener/Promise-executor between the try
@@ -141,7 +141,7 @@ enumeration rule generates two cases the window excludes by construction, both u
 T2, a liveness defect in `acquire`, and T9, a correct-but-unpinned release arm.
 
 **What actually happened.** Both were real and both were found later by other means. T9 was found the
-same day by the-chemist's crew pass on carn `phase/1b` wave 9, which logged `refute: proven surviving
+same day by the-chemist's crew pass on `carn-run-2026.08.26.a` wave 9, which logged `refute: proven surviving
 mutant at src/git/spawn.ts:79-83 -- semaphore leak on abort-while-queued arm ... mutation-confirmed
 (deleting release() there leaves all 6 tests green)`, and was paid for by corrective `d815b36`. T2
 was filed as carn issue #8 and fixed 2026-09-03 in `d7ccfc9`, which gave `acquire` a signal and made
@@ -156,7 +156,7 @@ Outcome: **agrees, and adds** — with the caveat that the addition is not blind
 
 ### Case 2 — the invisible fixture (BLIND)
 
-carn `phase/1d` wave-14, reviewed 2026-08-27 at commit `626372e`. The review concluded, verbatim, as
+`carn-run-2026.08.30.a` wave-14, reviewed 2026-08-27 at commit `626372e`. The review concluded, verbatim, as
 one of three warnings:
 
 > .fixture files are invisible to doc-bloat-scan
@@ -207,7 +207,7 @@ Outcome: **agrees, and adds.**
 
 ### Case 3 — the reachable interpolation (BLIND)
 
-carn `phase/1b` wave 9, reviewed 2026-08-25 at commit `375c2b1`. The review concluded, verbatim, as
+`carn-run-2026.08.26.a` wave 9, reviewed 2026-08-25 at commit `375c2b1`. The review concluded, verbatim, as
 one of two warnings:
 
 > ${error} interpolation still reachable but repo names are charset-validated before any throw
@@ -333,7 +333,7 @@ Case 4 was not part of the write-up. It was run at verify time against a case th
 contain, to test whether the pattern in the first three generalizes — and it does not, so the claim
 above is narrower than three cases alone would have supported.
 
-carn `phase/1a` wave-4, reviewed at commit `9132820`. The review concluded, verbatim, as one of three
+`carn-run-2026.08.25.a` wave-4, reviewed at commit `9132820`. The review concluded, verbatim, as one of three
 warnings: "db.ts unimported at runtime so app never proves DB reachability - correct per brief but
 brief prose says otherwise". The premises are three lines: `src/index.ts` imports `./app.js` and
 `./config.js`; `src/app.ts` imports `fastify` and `./routes/health.js`; and `git grep -n 'db\.js'
@@ -519,7 +519,7 @@ evidence supports.
 ### Cross-check, a different reviewer-run
 
 To keep the result off one run's house style, the same retag was run over the-chemist's gate line on
-carn `phase/1b` wave 9 — a different repo, a different run, a code defect rather than a document:
+`carn-run-2026.08.26.a` wave 9 — a different repo, a different run, a code defect rather than a document:
 
 > refute: proven surviving mutant at src/git/spawn.ts:79-83 -- semaphore leak on abort-while-queued
 > arm, same bug class as the already-fixed sync-throw leak, mutation-confirmed (deleting release()

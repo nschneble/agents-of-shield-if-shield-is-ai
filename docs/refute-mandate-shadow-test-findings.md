@@ -153,12 +153,12 @@ makes a null legible, and it turned out to matter more than the posture did.
 
 ### The four cases
 
-| #   | wave                                     | shadow read | original verdict                    | shadow verdict         | net new |
-| --- | ---------------------------------------- | ----------- | ----------------------------------- | ---------------------- | ------- |
-| 1   | `issue-74-real-entry-point-verify` w1    | `2a9f898`   | LGTM, 0 gating 0 batched            | `promote`, 0 findings  | 0 †     |
-| 2   | `58-1-dedup-readjsonbaseline` w1         | `0b6e514`   | LGTM, 1 batched comment-length note | `batch`, 3 findings    | 2 †     |
-| 3   | `collapse-run-scheduled-story-params` w1 | `608af99`   | LGTM, 2 batched convention nits     | `promote`, 0 findings  | -2 †    |
-| 4   | `issue-72-verify-brief-claims` w1        | `adb9ef3`   | CLEAN, 1 cosmetic styling nit       | `batch`, 1 real defect | 1 †     |
+| #   | wave                                  | shadow read | original verdict                    | shadow verdict         | net new |
+| --- | ------------------------------------- | ----------- | ----------------------------------- | ---------------------- | ------- |
+| 1   | `issue-74-real-entry-point-verify` w1 | `2a9f898`   | LGTM, 0 gating 0 batched            | `promote`, 0 findings  | 0 †     |
+| 2   | `tuffgal-run-2026.09.03.d` w1         | `0b6e514`   | LGTM, 1 batched comment-length note | `batch`, 3 findings    | 2 †     |
+| 3   | `tuffgal-run-2026.08.28.a` w1         | `608af99`   | LGTM, 2 batched convention nits     | `promote`, 0 findings  | -2 †    |
+| 4   | `issue-72-verify-brief-claims` w1     | `adb9ef3`   | CLEAN, 1 cosmetic styling nit       | `batch`, 1 real defect | 1 †     |
 
 † Every commit in the "shadow read" column is a squash-merge, and the wave in
 the first column was reviewed against the first commit inside it. The net-new
@@ -169,7 +169,7 @@ table through it, not around it.
 Case 4 was held out: it was run only after cases 1-3 were written and the
 verdict drafted, to test whether the verdict generalized to a case that had
 not shaped it. It was also a substitution. The intended fourth,
-`linklater/feature-dyslexic-font-accessibility` w4, could not be reconstructed
+`linklater-run-2026.07.23.a` w4, could not be reconstructed
 from what survives on that branch, so the fifth group took its place,
 identified by an exact file-set match against the gate line's `files` array.
 

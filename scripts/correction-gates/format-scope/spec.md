@@ -70,8 +70,7 @@ and hands it over via `$PRETTIER`.
 ## Measurement
 
 `replay.sh` scores the gate against the loop's own `history-index.jsonl`:
-the format-scope class re-violated on `linklater/feature-dyslexic-font-
-accessibility` (an out-of-glob `.css` a full-tree `npm run format` silently
+the format-scope class re-violated on `linklater-run-2026.07.23.a` (an out-of-glob `.css` a full-tree `npm run format` silently
 no-oped), caught late by crew. Under this gate that recurrence stays RED
 until the touched file is actually clean, so it cannot re-ship. Replay
 drops index rows cited under `local/loops/.archive/` (decision 32), and

@@ -56,25 +56,25 @@ corrective (`wave-2c.jsonl`, `wave-5-corrective.jsonl`, `wave-1c1.jsonl`).
 | #   | Repo / run                        | Corrective          | Evidence tier      | Commit     | Diffstat     | Trigger                                              |
 | --- | --------------------------------- | ------------------- | ------------------ | ---------- | ------------ | ---------------------------------------------------- |
 | 1   | agents-of-shield / investigate-89 | `corrective-1`      | journal + receipts | `e859fc5`  | 4f +263−82   | 2 crew gating findings                               |
-| 2   | carn / phase/1a                   | `2c`                | journal + receipts | `b92775c`  | 2f +6−13     | crew gating (missing shadowDatabaseUrl) + a dispute  |
-| 3   | carn / phase/1b                   | `4c`                | journal + receipts | `56e2a69`  | 2f +54−6     | crew pass against the prior wave's code              |
-| 4   | carn / phase/1b                   | `9c`                | journal + receipts | `d815b36`  | 4f +54−5     | crew finding                                         |
-| 5   | carn / phase/1c                   | `1c1`               | journal (no rcpts) | `4bb633e`  | 1f +6−2      | crew finding, later refuted by the corrective itself |
-| 6   | carn / phase/1e                   | `5-corrective`      | journal            | `8f4eb1a`  | 8f +356−58   | 3 refuting crew agents, 4 gating bugs                |
-| 7   | carn / phase/1e                   | `15-corrective`     | journal            | `1a10ac2`  | 2f +136−38   | final crew pass, confirmed by the-auditor            |
-| 8   | carn / phase/1f                   | `2` (corrective-G1) | journal            | `fac9b7f`  | 3f +72−20    | crew gating G1                                       |
-| 9   | carn / phase/1e                   | `16-corrective`     | gates line only    | `dbfebca`  | 1f +3−1      | undocumented exit code ranked as success             |
-| 10  | linklater / main-v160-review      | `1c`                | gates lines        | `adcd4ab9` | 7f +290−34   | gate notes on PR #120                                |
-| 11  | linklater / main-v160-review      | `1d`                | gates lines        | `57152188` | 4f +104−20   | gate notes on PR #120                                |
-| 12  | linklater / main-v160-review      | `9c`                | gates lines        | `abf3daa1` | 20f +742−402 | 4 blockers on PR #122                                |
-| 13  | linklater / main-v160-review      | `9d`                | gates lines        | `978cb36d` | 9f +199−38   | 2 Majors on PR #122                                  |
-| 14  | rss-reader / theme-palette-logo   | `3` corrective      | gates line         | `2d6b987`  | 4f +8−3      | the-auditor WARNING (contrast)                       |
+| 2   | carn-run-2026.08.25.a             | `2c`                | journal + receipts | `b92775c`  | 2f +6−13     | crew gating (missing shadowDatabaseUrl) + a dispute  |
+| 3   | carn-run-2026.08.26.a             | `4c`                | journal + receipts | `56e2a69`  | 2f +54−6     | crew pass against the prior wave's code              |
+| 4   | carn-run-2026.08.26.a             | `9c`                | journal + receipts | `d815b36`  | 4f +54−5     | crew finding                                         |
+| 5   | carn-run-2026.08.27.a             | `1c1`               | journal (no rcpts) | `4bb633e`  | 1f +6−2      | crew finding, later refuted by the corrective itself |
+| 6   | carn-run-2026.09.01.a             | `5-corrective`      | journal            | `8f4eb1a`  | 8f +356−58   | 3 refuting crew agents, 4 gating bugs                |
+| 7   | carn-run-2026.09.01.a             | `15-corrective`     | journal            | `1a10ac2`  | 2f +136−38   | final crew pass, confirmed by the-auditor            |
+| 8   | carn-run-2026.09.14.a             | `2` (corrective-G1) | journal            | `fac9b7f`  | 3f +72−20    | crew gating G1                                       |
+| 9   | carn-run-2026.09.01.a             | `16-corrective`     | gates line only    | `dbfebca`  | 1f +3−1      | undocumented exit code ranked as success             |
+| 10  | linklater-run-2026.08.09.a        | `1c`                | gates lines        | `adcd4ab9` | 7f +290−34   | gate notes on PR #120                                |
+| 11  | linklater-run-2026.08.09.a        | `1d`                | gates lines        | `57152188` | 4f +104−20   | gate notes on PR #120                                |
+| 12  | linklater-run-2026.08.09.a        | `9c`                | gates lines        | `abf3daa1` | 20f +742−402 | 4 blockers on PR #122                                |
+| 13  | linklater-run-2026.08.09.a        | `9d`                | gates lines        | `978cb36d` | 9f +199−38   | 2 Majors on PR #122                                  |
+| 14  | rss-reader-run-2026.06.27.a       | `3` corrective      | gates line         | `2d6b987`  | 4f +8−3      | the-auditor WARNING (contrast)                       |
 
 Rows 1–8 are the **step-reconstructable** sample: N = 8, short of the 10–15 asked for.
 
 **A duplicate was removed after first publication.** An earlier revision of this table ran to 15 rows,
 carrying `carn` 1e's `final-corrective` as a separate event from its `15-corrective`. They are one
-event. `carn/local/loops/phase/1e/wave-15-corrective.jsonl` records `"artifact":"1a10ac2"` on its
+event. `carn/local/loops/carn-run-2026.09.01.a/wave-15-corrective.jsonl` records `"artifact":"1a10ac2"` on its
 commit line, and the `final-corrective` `executor-handback` line in the same directory's
 `gates.jsonl` summarises "commit 1a10ac2" — the gate log names the corrective by the crew pass that
 triggered it while the journal names it by its wave number. Every count below is the deduplicated
@@ -82,11 +82,10 @@ one. The commit message of `f78c19e`, which shipped the first revision, says "fi
 history and is left as it stands, a known discrepancy against this file rather than a second claim.
 
 Of the six rows without a step journal, five predate the mechanism. `git log -S "wave-N.jsonl"
---reverse` puts the journal's first appearance at `d74c7c9`, 2026-08-09; linklater's
-`main-v160-review` ran 2026-08-07/08 and rss-reader's corrective shipped 2026-06-26, so their
+--reverse` puts the journal's first appearance at `d74c7c9`, 2026-08-09; `linklater-run-2026.08.09.a` ran 2026-08-07/08 and rss-reader's corrective shipped 2026-06-26, so their
 per-step evidence never existed. The date argument does not cover row 9: `dbfebca` is committed
 2026-08-31, three weeks after the mechanism landed, and has no journal for a different and better
-reason — it never became a wave. `carn`'s phase branches were squash-merged and `phase/1e` is gone,
+reason — it never became a wave. `carn`'s branches for these runs were squash-merged and the one behind `carn-run-2026.09.01.a` is gone,
 so only the reachable objects survive.
 
 `carn` 1a's `recrew` line is excluded: it is a re-review of an already-shipped corrective diff, not a
@@ -189,7 +188,7 @@ jq -r --arg a "$START" --arg b "$END" 'select(.ts > $a and .ts <= $b) | .ts' rec
 ```
 
 The in-journal `ts` / `at` fields are **not** usable and were not used. They are agent-authored and
-demonstrably wrong: `carn/local/loops/phase/1b/wave-4c.jsonl` records its commit step at
+demonstrably wrong: `carn/local/loops/carn-run-2026.08.26.a/wave-4c.jsonl` records its commit step at
 `2026-08-25T05:15:00Z`, but the commit it names (`56e2a69`) has committer date `2026-08-26T01:13:39Z`
 and the receipt for the append that wrote the line is `2026-08-26T01:14:22Z` — about 20 hours out.
 
@@ -314,8 +313,8 @@ rediscover.
    `skills/loop-de-looper/references/state-schemas.md` already documents for `crew`, reaching further
    than that note says.
 3. **`reason: "corrective"` is written in practice but is not in the schema.** Three journals
-   (`carn/phase/1b/wave-9c.jsonl`, `carn/phase/1c/wave-1c1.jsonl`, and this repo's own run record)
-   carry `_declared` with `reason: "corrective"`, and a fourth, `carn/phase/1f/wave-2.jsonl`, spells
+   (`carn-run-2026.08.26.a/wave-9c.jsonl`, `carn-run-2026.08.27.a/wave-1c1.jsonl`, and this repo's own run record)
+   carry `_declared` with `reason: "corrective"`, and a fourth, `carn-run-2026.09.14.a/wave-2.jsonl`, spells
    it `reason: "corrective-G1"` — so even the off-schema value has a variant. Meanwhile
    `skills/loop-de-looper/references/state-schemas.md` declares the field as
    `"initial" | "retry" | "resume-after-torn"`. A reader following the schema treats an unrecognised

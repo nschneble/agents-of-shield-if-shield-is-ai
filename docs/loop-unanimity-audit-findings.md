@@ -18,7 +18,7 @@ checked.
 
 `scripts/loop-receipts.sh --dir` over all 12 live gate directories — every one
 exit 0. Ten evaluable, two NOT EVALUABLE for want of a receipts log
-(`linklater/main-v160-review`, `rss-reader/theme-palette-logo`), zero
+(`linklater-run-2026.08.09.a`, `rss-reader-run-2026.06.27.a`), zero
 violations. It still has no batch mode; the loop over directories is the
 caller's job.
 
@@ -30,14 +30,14 @@ Neither reaches the question:
 - **G3 is the near neighbour, and it already flags three of the five.** It is
   wave-level and does test `all(.[]; .verified_by != "executable")`. Of the
   five findings it flags `issue-74-real-entry-point-verify` w1,
-  `feature-dyslexic-font-accessibility` w4 and
-  `fix/collapse-run-scheduled-story-params` w1 — but as committed waves lacking
+  `linklater-run-2026.07.23.a` w4 and
+  `tuffgal-run-2026.08.28.a` w1 — but as committed waves lacking
   execution evidence, which is a different claim about the same lines. It says
   nothing about who agreed with whom.
 
   **The two it misses, it misses for a sharper reason than not selecting
   them.** `issue-72-verify-brief-claims` w1 and
-  `fix/58-1-dedup-readjsonbaseline` w1 both carry crew lines, so G3's
+  `tuffgal-run-2026.09.03.d` w1 both carry crew lines, so G3's
   committed-wave predicate selects both. It clears them because G3 groups
   every line for a wave, not only the reviewers', and each of those waves
   carries an `executor-handback` line with `verified_by: "executable"` — the
@@ -123,15 +123,15 @@ logged for that wave:
 | ---------------------------------------------------------------------- | ------------ | ------------- |
 | `agents-of-shield-if-shield-is-ai/issue-72-verify-brief-claims` w1     | 4 / 4        | NOT EVALUABLE |
 | `agents-of-shield-if-shield-is-ai/issue-74-real-entry-point-verify` w1 | 3 / 7        | NOT EVALUABLE |
-| `linklater/feature-dyslexic-font-accessibility` w4                     | 7 / 7        | NOT EVALUABLE |
-| `tuffgal/fix/58-1-dedup-readjsonbaseline` w1                           | 6 / 7        | NOT EVALUABLE |
-| `tuffgal/fix/collapse-run-scheduled-story-params` w1                   | 4 / 7        | NOT EVALUABLE |
+| `linklater-run-2026.07.23.a` w4                                        | 7 / 7        | NOT EVALUABLE |
+| `tuffgal-run-2026.09.03.d` w1                                          | 6 / 7        | NOT EVALUABLE |
+| `tuffgal-run-2026.08.28.a` w1                                          | 4 / 7        | NOT EVALUABLE |
 
 Two of them are unanimities of a minority. On
 `issue-74-real-entry-point-verify` wave 1, seven crew lines were logged and
 three carry `ran: true`; the other four have `ran: null` and no verdict. The
 wave's crew pass reads as unanimous because the reviewers who did not run also
-did not dissent. `tuffgal/fix/collapse-run-scheduled-story-params` wave 1 is
+did not dissent. `tuffgal-run-2026.08.28.a` wave 1 is
 the same shape at four of seven.
 
 Every receipts column is NOT EVALUABLE for the same reason: all five branches
@@ -166,10 +166,10 @@ gate log alone.
   non-`executable` value as unbacked, finds 40. The two groups in the gap are
   `agents-of-shield-if-shield-is-ai/reduce-reuse-recycle` wave `W0`, whose
   lines carry prose asserting execution (`orchestrator ran readlink on the
-live symlink`), and `carn/phase/1d` wave 16 pass `post-build`, where
+live symlink`), and `carn-run-2026.08.30.a` wave 16 pass `post-build`, where
   `the-stickler` and `the-auditor` both wrote the bare word `manual`.
   `reduce-reuse-recycle` is reaped and is also where G2's one violation sits;
-  `carn/phase/1d` is not reaped and does carry a `receipts.jsonl`, so that one
+  `carn-run-2026.08.30.a` is not reaped and does carry a `receipts.jsonl`, so that one
   is the only group in the gap a receipt could actually settle.
 
   `agents-of-shield-if-shield-is-ai/outstanding-refactors` wave `final` is NOT
