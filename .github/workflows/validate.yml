@@ -2,6 +2,7 @@ name: validate
 
 on:
   push:
+    branches: [main]
   pull_request:
 
 jobs:
@@ -40,8 +41,6 @@ jobs:
         run: ./scripts/custodian-backup.test.sh
       - name: Mutation-kill harness (both directions)
         run: ./scripts/custodian-mutation-kill.test.sh
-      - name: Every declared mutant is killed by its suite
-        run: ./scripts/custodian-mutation-kill.sh
       - name: Spec-load instrument (both directions)
         run: ./scripts/spec-load.test.sh
       - name: No entry point past its recorded spec-load baseline
@@ -87,3 +86,18 @@ jobs:
         run: ./scripts/usage-window-probe.test.sh
       - name: Temp-dir guard across suites (both directions)
         run: ./scripts/temp-dir-guard.test.sh
+
+  mutants:
+    name: mutants ${{ matrix.shard }}/8
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@v4
+      # the baselines run the cron wrapper's suite, which needs zsh
+      - name: Install zsh
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq zsh
+      - name: Every declared mutant in this shard is killed by its suite
+        run: ./scripts/custodian-mutation-kill.sh --shard ${{ matrix.shard }}/8
