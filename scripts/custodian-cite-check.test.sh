@@ -267,6 +267,20 @@ done
 [ "$n_placeholders" -eq 0 ]
 check "PLACEHOLDER: placeholders, slash commands and branches are skipped ($n_placeholders cited)" $?
 
+# --- a one-letter segment marks a placeholder only in a relative path ---
+put "$R/alpha/T/kept.md"
+put "$C/skills/hs/T/home-kept.md"
+put "$PA/one-letter.md" "- absolute \`$R/alpha/T/kept.md\` exists
+- home \`~/.claude/skills/hs/T/home-kept.md\` exists
+- relative \`alpha/T/kept.md\` is an example"
+run "$PA/one-letter.md"
+detail_is RESOLVED path "$R/alpha/T/kept.md" "$R/alpha/T/kept.md"
+check "PLACEHOLDER: an absolute path with a one-letter segment resolves" $?
+detail_is RESOLVED path '~/.claude/skills/hs/T/home-kept.md' "$C/skills/hs/T/home-kept.md"
+check "PLACEHOLDER: a ~/ path with a one-letter segment resolves" $?
+! cited alpha/T/kept.md
+check "PLACEHOLDER near miss: the same segment in a relative path is skipped" $?
+
 # --- bare names have no location, so never GONE ---
 put "$PA/bare.md" '- bare `tool.sh` and `nonexistent-bare.sh`
 - bare `tool.sh` beside `unanchored_sym_k`
