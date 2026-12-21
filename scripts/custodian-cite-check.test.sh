@@ -15,6 +15,8 @@ temp_dir=$(mktemp -d "${TMPDIR:-/tmp}/looper-suite.XXXXXX") \
   || die_temp "mktemp -d exited 0 with no path (TMPDIR=${TMPDIR:-unset})"
 [ -d "$temp_dir" ] || die_temp "mktemp -d gave a non-directory: $temp_dir"
 trap 'chmod -R u+rwx "$temp_dir" 2>/dev/null; rm -rf "$temp_dir"' EXIT
+# macOS TMPDIR ends in /, which doubles the slash in every fixture path
+temp_dir=$(cd "$temp_dir" && pwd -P) || die_temp "cannot resolve $temp_dir"
 
 fails=0; checks=0
 check() { # desc, condition-already-evaluated ($?)
@@ -264,6 +266,20 @@ for p in '<repo>/x.md' some/dir/ scripts/foo.sh references/b.md 'docs/.../y.md' 
 done
 [ "$n_placeholders" -eq 0 ]
 check "PLACEHOLDER: placeholders, slash commands and branches are skipped ($n_placeholders cited)" $?
+
+# --- a one-letter segment marks a placeholder only in a relative path ---
+put "$R/alpha/T/kept.md"
+put "$C/skills/hs/T/home-kept.md"
+put "$PA/one-letter.md" "- absolute \`$R/alpha/T/kept.md\` exists
+- home \`~/.claude/skills/hs/T/home-kept.md\` exists
+- relative \`alpha/T/kept.md\` is an example"
+run "$PA/one-letter.md"
+detail_is RESOLVED path "$R/alpha/T/kept.md" "$R/alpha/T/kept.md"
+check "PLACEHOLDER: an absolute path with a one-letter segment resolves" $?
+detail_is RESOLVED path '~/.claude/skills/hs/T/home-kept.md' "$C/skills/hs/T/home-kept.md"
+check "PLACEHOLDER: a ~/ path with a one-letter segment resolves" $?
+! cited alpha/T/kept.md
+check "PLACEHOLDER near miss: the same segment in a relative path is skipped" $?
 
 # --- bare names have no location, so never GONE ---
 put "$PA/bare.md" '- bare `tool.sh` and `nonexistent-bare.sh`
