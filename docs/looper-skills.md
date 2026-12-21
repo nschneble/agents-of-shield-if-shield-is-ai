@@ -292,9 +292,10 @@ full decision log live in `docs/decisions/looper-custodian.md`.
 **Trigger:** "Deep research", "research this thoroughly", or Phase E of the custodian
 
 Fans out web searches, fetches sources, has three voters try to refute each
-claim, and synthesizes a cited report from what survives. The skill exists so
-a headless run can start the workflow, which it cannot call directly. Sources
-are read as data, PDFs with the Read tool, never with a shell tool.
+of the top 25 claims, and synthesizes a cited report from what survives. The
+skill exists so a headless run can start the workflow, which it cannot call
+directly. Sources are read as data, PDFs with the Read tool, never with a
+shell tool.
 
 ---
 
