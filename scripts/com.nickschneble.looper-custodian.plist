@@ -8,7 +8,7 @@
 	<array>
 		<string>/bin/zsh</string>
 		<string>-lc</string>
-		<string>~/Developer/Repos/agents-of-shield-if-shield-is-ai/scripts/looper-custodian-cron.sh</string>
+		<string>repo="$HOME/Developer/Repos/agents-of-shield-if-shield-is-ai"; "$repo/scripts/looper-custodian-cron.sh" &gt;&gt; "$repo/local/custodian/launchd.out.log" 2&gt;&gt; "$repo/local/custodian/launchd.err.log"</string>
 	</array>
 	<key>StartCalendarInterval</key>
 	<dict>
@@ -19,10 +19,6 @@
 		<key>Minute</key>
 		<integer>0</integer>
 	</dict>
-	<key>StandardOutPath</key>
-	<string>~/Developer/Repos/agents-of-shield-if-shield-is-ai/local/custodian/launchd.out.log</string>
-	<key>StandardErrorPath</key>
-	<string>~/Developer/Repos/agents-of-shield-if-shield-is-ai/local/custodian/launchd.err.log</string>
 	<key>RunAtLoad</key>
 	<false/>
 	<key>ProcessType</key>
