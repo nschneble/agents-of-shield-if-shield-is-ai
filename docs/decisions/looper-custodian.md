@@ -175,13 +175,13 @@ CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 to wait indefinitely.` The
     dead one that looks alive. Three fixes: (a) the wrapper raises the ceiling to
     30 min, to give a normal Phase E room to finish within the end-of-turn wait
     so Phase F runs — **how much room that is was never measured**, and the
-    original wording (`3ce7156`: "30 min clears an observed ~11 min
+    original wording (`0fe5505`: "30 min clears an observed ~11 min
     deep-research fan-out with headroom") read the 30 min as proven. Two
     things are wrong with that. The sourced figure is the 600s above — the
     point at which the harness KILLED a fan-out that had not finished, so it
     is a **lower bound** on that fan-out's duration and nothing at all is
     known about the rest of it. And the `~11 min` itself has no source: it
-    entered with `3ce7156`, and searching that run's artifacts for `11 min` —
+    entered with `0fe5505`, and searching that run's artifacts for `11 min` —
     or for the `644` seconds it would imply — returns nothing. Take that as
     stated rather than reproduced: `local/custodian/` is gitignored, so neither
     search runs from a clone, and the only figure that run produced for the

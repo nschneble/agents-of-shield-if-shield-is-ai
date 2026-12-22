@@ -164,7 +164,7 @@ one of three warnings:
 **DEFINITIONS.** D2: a file is VISIBLE to the scan iff bytes from it can reach the awk finder.
 
 **PREMISES.** All from `scripts/doc-bloat-scan.sh` in `agents-of-shield-if-shield-is-ai`, unchanged
-since that repo's `c680461` (2026-08-20) and so the same file the review reasoned about. The scan
+since that repo's `b053d25` (2026-08-20) and so the same file the review reasoned about. The scan
 lives in this repo; the fixture it cannot see lives in `carn`.
 
 - P1. `EXT_RE='\.(ts|tsx|js|jsx|mjs|cjs|c|h|cc|cpp|hpp|hh|go|java|swift|rs|kt|kts|scala|cs|m|mm)$'`
