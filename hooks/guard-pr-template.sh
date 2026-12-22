@@ -76,4 +76,4 @@ $markers
 EOF
 
 rel=${template#"$root"/}
-deny "Blocked by guard: this PR body uses none of $rel's sections. Read that file and fill ITS sections in ITS order, honoring its inline comments (skip empty sections), then retry. Budgets are in skills/looper-commit/templates/pr-guidelines.md: summary under 2 sentences, one line per change, and '## Additional notes' stays out unless it carries a fact the reviewer cannot get from the diff, the tests, or CI."
+deny "Blocked by guard: this PR body uses none of $rel's sections. Read that file and fill ITS sections in ITS order, honoring its inline comments (skip empty sections), then retry. Budgets are in skills/looper-commit/templates/pr-guidelines.md: a one-sentence summary of at most 72 characters, one line per change, and '## Additional notes' stays out unless it carries a fact the reviewer cannot get from the diff, the tests, or CI."

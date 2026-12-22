@@ -48,7 +48,8 @@ Non-empty output → commit:
    git add <path1> <path2> ...
    ```
 3. Compose message:
-   - Title under 70 chars matching project convention from recent commits
+   - Subject at most 50 chars, not counting GitHub's ` (#N)` suffix, matching project convention from recent commits
+   - Body lines at most 72 chars, each a whole sentence or bullet: never break a sentence across lines
    - HEREDOC body for multi-line
 4. Commit:
 
@@ -101,7 +102,7 @@ Template precedence, first that applies:
 
 Keep the body lean whichever wins. `templates/pr-guidelines.md` governs brevity, voice, and the no-AI-attribution rule.
 
-- Link any ticket (Jira, Linear, GitHub issue) at top of body
+- Link any ticket (Jira, Linear, GitHub issue) right after the summary line
 - Attach screenshots for UI changes when available (refer to verify's browser run) — and add the structured recap's UI before/after block (see `## Structured recap (PR-body section)`)
 - Include before/after for visual changes — the ASCII wireframe in `## Structured recap (PR-body section)` is the dependency-free default
 - Document deferred work where the loop tracks it — the run recap, an issue, or
