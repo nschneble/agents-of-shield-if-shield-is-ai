@@ -82,7 +82,7 @@ one. The commit message of `f78c19e`, which shipped the first revision, says "fi
 history and is left as it stands, a known discrepancy against this file rather than a second claim.
 
 Of the six rows without a step journal, five predate the mechanism. `git log -S "wave-N.jsonl"
---reverse` puts the journal's first appearance at `d74c7c9`, 2026-08-09; `linklater-run-2026.08.09.a` ran 2026-08-07/08 and rss-reader's corrective shipped 2026-06-26, so their
+--reverse` puts the journal's first appearance at `b49187e`, 2026-08-09; `linklater-run-2026.08.09.a` ran 2026-08-07/08 and rss-reader's corrective shipped 2026-06-26, so their
 per-step evidence never existed. The date argument does not cover row 9: `dbfebca` is committed
 2026-08-31, three weeks after the mechanism landed, and has no journal for a different and better
 reason — it never became a wave. `carn`'s branches for these runs were squash-merged and the one behind `carn-run-2026.09.01.a` is gone,

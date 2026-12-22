@@ -9,7 +9,7 @@ provenance:
     - no-ai-attribution
   claude_md: "user-global CLAUDE.md and repo convention — no Co-Authored-By trailer, no Generated-with footer, no other marker"
   correction: "No AI-attribution markers anywhere in this repo: no Co-Authored-By Claude trailer on commits, no Generated with Claude Code footer on PR bodies, no other marker."
-  origin: "asked to strip the footer from PR #8; the repo dropped the trailer requirement in commit 275d15a; the memory is itself a merge of two re-violated notes (custodian B-merge-1, issue #29)"
+  origin: "asked to strip the footer from PR #8; the repo dropped the trailer requirement in commit 80d9f34; the memory is itself a merge of two re-violated notes (custodian B-merge-1, issue #29)"
 asserts: "No banned AI-attribution tell appears in the scanned commit message(s) or an optional staged PR body."
 ---
 

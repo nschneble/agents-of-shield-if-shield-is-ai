@@ -45,7 +45,7 @@ same judgment the disclosure above says to discount.
 
 **Case 1 contaminated case 4, and was run first.** Case 4's independent
 corroboration for the baseline defect is a later commit recording
-"orchestrator-run always 22483 to 22466". That commit is `2a9f898` — case 1's
+"orchestrator-run always 22483 to 22466". That commit is `de6f9f6` — case 1's
 own review target, read at the start of this exercise. The corroboration is
 real and reproducible by anyone, but it was not independent of this reviewer.
 
@@ -155,10 +155,10 @@ makes a null legible, and it turned out to matter more than the posture did.
 
 | #   | wave                                  | shadow read | original verdict                    | shadow verdict         | net new |
 | --- | ------------------------------------- | ----------- | ----------------------------------- | ---------------------- | ------- |
-| 1   | `issue-74-real-entry-point-verify` w1 | `2a9f898`   | LGTM, 0 gating 0 batched            | `promote`, 0 findings  | 0 †     |
+| 1   | `issue-74-real-entry-point-verify` w1 | `de6f9f6`   | LGTM, 0 gating 0 batched            | `promote`, 0 findings  | 0 †     |
 | 2   | `tuffgal-run-2026.09.03.d` w1         | `0b6e514`   | LGTM, 1 batched comment-length note | `batch`, 3 findings    | 2 †     |
 | 3   | `tuffgal-run-2026.08.28.a` w1         | `608af99`   | LGTM, 2 batched convention nits     | `promote`, 0 findings  | -2 †    |
-| 4   | `issue-72-verify-brief-claims` w1     | `adb9ef3`   | CLEAN, 1 cosmetic styling nit       | `batch`, 1 real defect | 1 †     |
+| 4   | `issue-72-verify-brief-claims` w1     | `fab3a61`   | CLEAN, 1 cosmetic styling nit       | `batch`, 1 real defect | 1 †     |
 
 † Every commit in the "shadow read" column is a squash-merge, and the wave in
 the first column was reviewed against the first commit inside it. The net-new
@@ -186,10 +186,10 @@ against reviewed only the first of them:
 
 | Case | Shadow read | Squashed commits | Crew reviewed           |
 | ---- | ----------- | ---------------- | ----------------------- |
-| 1    | `2a9f898`   | 3                | `5079208`               |
+| 1    | `de6f9f6`   | 3                | `5079208`               |
 | 2    | `0b6e514`   | 2                | `3430317`               |
 | 3    | `608af99`   | 2                | not recoverable on disk |
-| 4    | `adb9ef3`   | 2                | `6b989ad`               |
+| 4    | `fab3a61`   | 2                | `6b989ad`               |
 
 So the shadow verdicts and the original verdicts are not a like-for-like
 comparison in any of the four cases, and the net-new column is measured
@@ -199,7 +199,7 @@ squash is a cleanup-batch wave, and a cleanup wave gets no crew pass.
 **Case 1 is where this changes the result rather than merely qualifying it.**
 The shadow cleared the commit and cited, as its strongest positive evidence,
 that all seven `spec-load` entries read exactly `0 under baseline`. That is
-true of `2a9f898`. It is not true of `5079208`, where `orchestrator-run` read
+true of `de6f9f6`. It is not true of `5079208`, where `orchestrator-run` read
 `22483` against a live `22466` — the same seventeen-token inflation case 4 is
 about. The branch's own wave-2 cleanup, `bc13ba5`, trued it up along with two
 other figures, in a commit whose message says so outright: "Two were stale
@@ -213,10 +213,10 @@ branch, by summing the four `always` files the manifest names at `bytes/4`:
 
 | commit                                  | live      | recorded  | drift |
 | --------------------------------------- | --------- | --------- | ----- |
-| `5f3cae0` parent                        | 22148     | 22148     | 0     |
+| `edd421d` parent                        | 22148     | 22148     | 0     |
 | **`6b989ad` wave 1, the crew's target** | **22483** | **22483** | **0** |
 | `b423f50` wave 2, cleanup, no crew      | **22466** | 22483     | −17   |
-| `adb9ef3` squash, what the shadow read  | 22466     | 22483     | −17   |
+| `fab3a61` squash, what the shadow read  | 22466     | 22483     | −17   |
 | `5079208` next branch's wave 1          | 22466     | 22483     | −17   |
 | `bc13ba5` next branch's cleanup         | 22466     | 22466     | 0     |
 
@@ -271,7 +271,7 @@ bullet's cited incident against real tuffgal source, where `buildSchedule`
 (`src/runner/runStory.ts:87`). Three of those four hold at either commit.
 
 The baseline one does not, and it was the case's headline. All seven entries
-read exact at `2a9f898` because `bc13ba5` had already fixed three of them; at
+read exact at `de6f9f6` because `bc13ba5` had already fixed three of them; at
 `5079208`, the commit the crew reviewed, `orchestrator-run` was seventeen
 tokens over. The shadow was not agreeing with the crew from stronger evidence.
 It was measuring a different tree and reporting the difference as agreement.
